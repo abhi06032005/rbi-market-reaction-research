@@ -3,6 +3,8 @@
     "total_events": 67,
     "mpc_events": 63,
     "strict_pre_median_mpc": 40,
+    "strict_verified_median_or_majority_mpc": 37,
+    "strict_mc_unquantified_consensus": 3,
     "strict_surprises": 14,
     "strict_tightening": 8,
     "strict_easing": 6,

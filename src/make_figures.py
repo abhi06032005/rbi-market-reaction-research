@@ -142,7 +142,7 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
 
     # Panel A: Audit breakdown of all 67 announcements
     cats = [
-        ("Verified Pre-Poll Median (MPC, Primary)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
+        ("Baseline Pre-Poll Sample (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
         ("Verified Pre-Preview/Other (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_other")).sum()), "#5499c7"),
         ("Retrospective Recap Only (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "retrospective_only")).sum()), "#d4ac0d"),
         ("Source 403 / Unverified (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "unverified")).sum()), "#ca6f1e"),
@@ -452,7 +452,8 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
 
     # Panel B: Sensitivity forest plot (beta per 25 bps with HC3 95% CI) for Nifty 50 & Nifty Bank
     specs = [
-        ("strict_mpc", "ret_0", "Main Poll Median"),
+        ("strict_mpc", "ret_0", "Baseline Pre-Poll Sample"),
+        ("strict_mpc_verified_median_majority", "ret_0", "Verified Median/Maj. Only"),
         ("all_verified_pre_mpc", "ret_0", "All Verified Pre-Ann. Poll"),
         ("broad_mpc", "ret_0", "Broad Documented Poll"),
         ("broad_mpc_scheduled_only", "ret_0", "Broad Scheduled Poll Only"),

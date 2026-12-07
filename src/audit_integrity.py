@@ -180,11 +180,19 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
     strict_exp = [r for r in strict_rows if Decimal(r["surprise_bps"]) == 0]
     strict_exp_holds = sum(1 for r in strict_exp if Decimal(r["actual_change_bps"]) == 0)
     strict_exp_changes = sum(1 for r in strict_exp if Decimal(r["actual_change_bps"]) != 0)
+    strict_mc_unquantified = sum(
+        1
+        for r in strict_rows
+        if source_by_date[r["announcement_date"]]["poll_statistic_type"] == "mc_consensus_unverified_count"
+    )
+    strict_verified_median_maj = len(strict_rows) - strict_mc_unquantified
 
     return {
         "total_events": len(audited),
         "mpc_events": sum(1 for r in audited if r["regime"] == "MPC"),
         "strict_pre_median_mpc": len(strict_rows),
+        "strict_verified_median_or_majority_mpc": strict_verified_median_maj,
+        "strict_mc_unquantified_consensus": strict_mc_unquantified,
         "strict_surprises": strict_tight + strict_ease,
         "strict_tightening": strict_tight,
         "strict_easing": strict_ease,

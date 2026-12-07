@@ -9,19 +9,20 @@ from pathlib import Path
 import pandas as pd
 from pypdf import PdfReader
 
-
-def _fmt_ois(val: str) -> str:
-    if not str(val).strip():
-        return "—"
-    ival = int(round(float(val)))
-    return "0 bps" if ival == 0 else f"{ival:+d} bps"
-
+EXPECTED_TITLE = "Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 PAPER_DIR = REPO_ROOT / "paper"
 RESULTS_DIR = REPO_ROOT / "results"
 TABLES_DIR = RESULTS_DIR / "tables"
 FIGURES_DIR = RESULTS_DIR / "figures"
+
+
+def _fmt_ois(val: str) -> str:
+    if not str(val).strip():
+        return "—"
+    ival = int(round(float(val)))
+    return "0 bps" if ival == 0 else f"{ival:+d} bps"
 
 
 def _clean_cell(val: str) -> str:
@@ -63,7 +64,9 @@ def test_required_deliverables_and_pdf_metadata() -> None:
     assert len(reader.pages) >= 6
     assert reader.metadata is not None
     assert reader.metadata.get("/Author") == "Abhijeet Nayak"
+    assert reader.metadata.get("/Title") == "Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016-2026"
     p1_text = reader.pages[0].extract_text() or ""
+    assert "Unexpected RBI Repo Rate Decisions and Indian Equity" in p1_text
     assert "Abhijeet Nayak" in p1_text
     assert "December 4, 2026" in p1_text
     assert "github.com/abhi06032005/rbi-market-reaction-research" in p1_text
@@ -85,11 +88,11 @@ def test_required_deliverables_and_pdf_metadata() -> None:
 def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
     ms_text = (PAPER_DIR / "manuscript.md").read_text(encoding="utf-8").replace(r"\%", "%")
     tables = _parse_markdown_tables(ms_text)
-    assert len(tables) == 6, f"Expected 6 tables in manuscript.md, found {len(tables)}"
+    assert len(tables) == 7, f"Expected 7 tables in manuscript.md, found {len(tables)}"
 
-    t1, t2, t3, t4, ta1, ta2 = tables
+    t1, t2_ann, t3_abs, t4_ev, t5_reg, ta1, ta2 = tables
 
-    # --- Table 1: Audit Classification & OIS Sample Counts ---
+    # --- Table 1: Audit Classification & Retrospective OIS Proxy Counts ---
     with (DATA_DIR / "audited_events.csv").open("r", encoding="utf-8") as f:
         aud = list(csv.DictReader(f))
     with (DATA_DIR / "rbi_bulletin_2023_ois.csv").open("r", encoding="utf-8") as f:
@@ -109,31 +112,88 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
 
     t1_map = {r[0]: r[1:] for r in t1["rows"]}
     expected_t1 = {
-        "All Checked Economist-Poll Events (2016-02 to 2026-12)": [str(len(aud)), str(sum(r["surprise_bps"] not in ("", "0") for r in aud)), str(sum(r["surprise_bps"] == "0" for r in aud)), str(sum(r["surprise_bps"] == "" for r in aud))],
+        "All Checked Economist-Poll Events (2016-02 to 2026-12)": [
+            str(len(aud)),
+            str(sum(r["surprise_bps"] not in ("", "0") for r in aud)),
+            str(sum(r["surprise_bps"] == "0" for r in aud)),
+            str(sum(r["surprise_bps"] == "" for r in aud)),
+        ],
         "Pre-MPC Context (2016-02 to 2016-08)": [str(len(pre_mpc)), "0", "4", "0"],
-        "MPC Era Economist Polls (2016-10 to 2026-12) Total": [str(len(mpc)), str(sum(r["surprise_bps"] not in ("", "0") for r in mpc)), str(sum(r["surprise_bps"] == "0" for r in mpc)), str(len(miss))],
-        "— Verified Pre-Poll Median (Main Survey Sample)": [str(len(strict)), "14 (8 tight, 6 ease)", "26 (19 holds, 7 changes)", "0"],
+        "MPC Era Economist Polls (2016-10 to 2026-12) Total": [
+            str(len(mpc)),
+            str(sum(r["surprise_bps"] not in ("", "0") for r in mpc)),
+            str(sum(r["surprise_bps"] == "0" for r in mpc)),
+            str(len(miss)),
+        ],
+        "— Pre-Decision Poll Baseline (37 verified median/majority + 3 MC consensus)": [
+            str(len(strict)),
+            "14 (8 tight, 6 ease)",
+            "26 (19 holds, 7 changes)",
+            "0",
+        ],
         "— Verified Preview (no poll count)": [str(len(pre_other)), "0", "10", "0"],
         "— All Verified Pre-Announcement MPC": [str(len(all_pre)), "14", "36", "0"],
         "— Post-Announcement Recap Only": [str(len(recap)), "0", "9", "0"],
         "— Unverified / Blocked (403, incl. 2020-03-27)": [str(len(unver)), "1", "1", "0"],
         "— Broad Documented MPC Sample": [str(len(broad)), "15", "46", "0"],
         "— Unscheduled Missing Survey (2020-05-22, 2022-05-04)": [str(len(miss)), "—", "—", "2"],
-        "Separate Market OIS: RBI Box III.2 (2020-03 to 2023-02)": [str(len(box)), "16 nonzero (4 major; 4 tight, 12 ease)", "3", "0"],
-        "Separate Market OIS: RBI Bulletin MPC (2016-10 to 2023-02)": [str(len(bul_mpc)), "36 nonzero (5 major; 11 tight, 25 ease)", "4", "0"],
+        "Retrospective Market OIS Proxy: RBI Box III.2 (2020-03 to 2023-02)": [
+            str(len(box)),
+            "16 nonzero (4 major; 4 tight, 12 ease)",
+            "3",
+            "0",
+        ],
+        "Retrospective Market OIS Proxy: RBI Bulletin MPC (2016-10 to 2023-02)": [
+            str(len(bul_mpc)),
+            "36 nonzero (5 major; 11 tight, 25 ease)",
+            "4",
+            "0",
+        ],
     }
     assert set(t1_map.keys()) == set(expected_t1.keys())
     for k, exp_vals in expected_t1.items():
         assert t1_map[k] == exp_vals, f"Table 1 mismatch on {k}: {t1_map[k]} != {exp_vals}"
 
-    # --- Table 2: Day 0 Absolute Returns ---
+    # --- Table 2: Annual MPC Coverage & Selection-Bias Summary ---
+    ann_df = pd.read_csv(TABLES_DIR / "annual_mpc_coverage.csv")
+    sel_df = pd.read_csv(TABLES_DIR / "selection_bias_comparison.csv").set_index("group")
+    assert len(t2_ann["rows"]) == len(ann_df) + 1
+    for m_row, (_, r) in zip(t2_ann["rows"][:-1], ann_df.iterrows(), strict=True):
+        assert m_row[0] == str(int(r["year"]))
+        assert m_row[1] == str(int(r["total_mpc"]))
+        assert m_row[2] == str(int(r["included_40"]))
+        assert m_row[3] == str(int(r["excluded_23"]))
+        assert m_row[4] == f"{r['coverage_pct']:.1f}%"
+        assert m_row[5] == str(int(r["included_surprises"]))
+        assert m_row[6] == str(int(r["included_rate_changes"]))
+        assert m_row[7] == str(int(r["excluded_rate_changes"]))
+        assert m_row[8] == str(int(r["excluded_unscheduled"]))
+    tot_row = t2_ann["rows"][-1]
+    assert tot_row[1] == str(int(ann_df["total_mpc"].sum()))
+    assert tot_row[2] == str(int(ann_df["included_40"].sum()))
+    assert tot_row[3] == str(int(ann_df["excluded_23"].sum()))
+    assert f"{100.0 * ann_df['included_40'].sum() / ann_df['total_mpc'].sum():.1f}%" == tot_row[4]
+    assert f"{sel_df.loc['included_40', 'n50_abs_r0_mean']:.3f}%" in ms_text
+    assert f"{sel_df.loc['excluded_23_all', 'n50_abs_r0_mean']:.3f}%" in ms_text
+
+    # --- Table 3: Day 0 Absolute Returns (incl. BCa CI & Welch p) ---
     rq1 = pd.read_csv(TABLES_DIR / "rq1_rq3_abs_returns_summary.csv")
     bm = pd.read_csv(TABLES_DIR / "non_event_weekday_benchmark.csv").set_index("slug")
     abs_d0 = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_0")].set_index("slug")
-    slug_order = ["nifty_50", "nifty_bank", "nifty_it", "nifty_auto", "nifty_pharma", "nifty_realty", "nifty_fmcg", "nifty_metal", "nifty_psu_bank"]
+    slug_order = [
+        "nifty_50",
+        "nifty_bank",
+        "nifty_it",
+        "nifty_auto",
+        "nifty_pharma",
+        "nifty_realty",
+        "nifty_fmcg",
+        "nifty_metal",
+        "nifty_psu_bank",
+    ]
 
-    assert len(t2["rows"]) == 9
-    for idx_row, slug in zip(t2["rows"], slug_order, strict=True):
+    assert len(t3_abs["rows"]) == 9
+    for idx_row, slug in zip(t3_abs["rows"], slug_order, strict=True):
         s = abs_d0.loc[slug]
         b = bm.loc[slug]
         assert s["index_name"] in idx_row[0]
@@ -143,17 +203,17 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         assert idx_row[4] == f"{s['diff_mean']:+.2f} pp"
         assert idx_row[5] == f"[{s['bca_ci_low']:+.2f}, {s['bca_ci_high']:+.2f}]"
         assert idx_row[6] == f"{s['perm_p']:.3f}"
+        assert idx_row[7] == f"{s['welch_p']:.3f}"
         exp_holm = f"{s['perm_p_holm_core7']:.3f}" if pd.notna(s["perm_p_holm_core7"]) else "—"
-        assert idx_row[7] == exp_holm
-    # Specifically verify Nifty Auto is positive difference
+        assert idx_row[8] == exp_holm
     assert float(abs_d0.loc["nifty_auto", "diff_mean"]) > 0
 
-    # --- Table 3: Individual Surprise Events + 2 Unscheduled ---
+    # --- Table 4: Individual Surprise Events + 2 Unscheduled ---
     ind = pd.read_csv(TABLES_DIR / "individual_surprise_events.csv")
     aud_map = {r["announcement_date"]: r for r in aud}
-    t3_data_rows = [r for r in t3["rows"] if r[0] != "Unscheduled:"]
-    assert len(t3_data_rows) == 16
-    for row in t3_data_rows:
+    t4_data_rows = [r for r in t4_ev["rows"] if r[0] != "Unscheduled:"]
+    assert len(t4_data_rows) == 16
+    for row in t4_data_rows:
         d = row[0]
         a = aud_map[d]
         ev = ind[ind["announcement_date"] == d].set_index("slug")
@@ -175,11 +235,11 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             assert row[9] == f"{ev.loc['nifty_bank', 'ret_0_5']:+.2f}%"
         assert row[10] == _fmt_ois(a["rbi_ois_implied_surprise_bps"])
 
-    # --- Table 4: Day 0 HC3 Regression Slopes ---
+    # --- Table 5: Day 0 HC3 Regression Slopes ---
     rq2 = pd.read_csv(TABLES_DIR / "rq2_rq3_signed_regression_summary.csv")
     sig_d0 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0")].set_index("slug")
-    assert len(t4["rows"]) == 9
-    for idx_row, slug in zip(t4["rows"], slug_order, strict=True):
+    assert len(t5_reg["rows"]) == 9
+    for idx_row, slug in zip(t5_reg["rows"], slug_order, strict=True):
         s = sig_d0.loc[slug]
         assert s["index_name"] in idx_row[0]
         assert idx_row[1] == f"{s['beta_per_25bps']:+.2f} pp"
@@ -189,10 +249,13 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         assert idx_row[4] == exp_holm
         assert idx_row[5] == f"{s['r_squared']:.3f}"
 
-    # --- Table A1: Sensitivity Checks (14 specs including Box III.2 and Bulletin Nov 2023 OIS) ---
+    # --- Table A1: Sensitivity Checks (16 specs incl. n=37 verified & prior 20-day volatility control) ---
     ts_df = pd.read_csv(TABLES_DIR / "timestamp_sensitivity_2022_05_04.csv")
+    vol_df = pd.read_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv").set_index("slug")
     ta1_spec_map = [
-        ("Main Strict Pre-Poll Median MPC", rq2, "strict_mpc", "ret_0"),
+        ("Baseline Pre-Decision Poll Sample (MPC)", rq2, "strict_mpc", "ret_0"),
+        ("Verified Median/Majority Only (excl. 3 MC consensus)", rq2, "strict_mpc_verified_median_majority", "ret_0"),
+        ("Prior 20-Day Volatility Control ([-20, -1])", None, "vol20_ctrl", "ret_0"),
         ("All Verified Pre-Announcement MPC", rq2, "all_verified_pre_mpc", "ret_0"),
         ("Broad Documented MPC", rq2, "broad_mpc", "ret_0"),
         ("Broad MPC Scheduled-Only", rq2, "broad_mpc_scheduled_only", "ret_0"),
@@ -201,31 +264,41 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         ("Early Subperiod (2016–2021)", rq2, "strict_mpc_early_2016_2021", "ret_0"),
         ("Recent Subperiod (2022–2026)", rq2, "strict_mpc_recent_2022_2026", "ret_0"),
         ("Total Return Index (TRI, Main MPC)", rq2, "strict_mpc_tri", "ret_0"),
-        ("Market OIS: Box III.2 Scheduled Only", rq2, "rbi_ois_box_iii2_scheduled_only", "ret_0"),
-        ("Market OIS: Box III.2 All Meetings", rq2, "rbi_ois_box_iii2_all", "ret_0"),
-        ("Market OIS: Bulletin Scheduled MPC", rq2, "rbi_ois_bulletin_2023_mpc_scheduled_only", "ret_0"),
-        ("Market OIS: Bulletin All MPC (2016–2023)", rq2, "rbi_ois_bulletin_2023_mpc_all", "ret_0"),
-        ("Market OIS: Bulletin MPC (May 4 -> May 5)", ts_df, "rbi_ois_bulletin_2023_20220504_shifted_to_may05", "ret_0"),
+        ("Retrospective OIS Proxy: Box III.2 Scheduled Only", rq2, "rbi_ois_box_iii2_scheduled_only", "ret_0"),
+        ("Retrospective OIS Proxy: Box III.2 All Meetings", rq2, "rbi_ois_box_iii2_all", "ret_0"),
+        ("Retrospective OIS Proxy: Bulletin Scheduled MPC", rq2, "rbi_ois_bulletin_2023_mpc_scheduled_only", "ret_0"),
+        ("Retrospective OIS Proxy: Bulletin All MPC (2016–2023)", rq2, "rbi_ois_bulletin_2023_mpc_all", "ret_0"),
+        ("Retrospective OIS Proxy: Bulletin MPC (May 4 -> May 5)", ts_df, "rbi_ois_bulletin_2023_20220504_shifted_to_may05", "ret_0"),
     ]
     assert len(ta1["rows"]) == len(ta1_spec_map)
     for m_row, (label, df_src, samp, outc) in zip(ta1["rows"], ta1_spec_map, strict=True):
         assert m_row[0] == label
-        n50 = df_src[(df_src["sample"] == samp) & (df_src["outcome"] == outc) & (df_src["slug"] == "nifty_50")].iloc[0]
-        bnk = df_src[(df_src["sample"] == samp) & (df_src["outcome"] == outc) & (df_src["slug"] == "nifty_bank")].iloc[0]
-        assert m_row[1] == str(int(n50["n_total"]))
-        assert m_row[2] == str(int(n50["n_nonzero_surprise"]))
-        assert m_row[3] == f"{n50['beta_per_25bps']:+.2f} pp [{n50['hc3_ci_low']:+.2f}, {n50['hc3_ci_high']:+.2f}]"
-        assert m_row[4] == f"{n50['p_value_hc3']:.3f}"
-        assert m_row[5] == f"{bnk['beta_per_25bps']:+.2f} pp [{bnk['hc3_ci_low']:+.2f}, {bnk['hc3_ci_high']:+.2f}]"
-        assert m_row[6] == f"{bnk['p_value_hc3']:.3f}"
+        if samp == "vol20_ctrl":
+            v50, vb = vol_df.loc["nifty_50"], vol_df.loc["nifty_bank"]
+            assert m_row[1] == str(int(v50["n_total"]))
+            assert m_row[2] == "14"
+            assert m_row[3] == f"{v50['signed_beta_vol_ctrl']:+.2f} pp [{v50['signed_ci_low']:+.2f}, {v50['signed_ci_high']:+.2f}]"
+            assert m_row[4] == f"{v50['signed_p_hc3']:.3f}"
+            assert m_row[5] == f"{vb['signed_beta_vol_ctrl']:+.2f} pp [{vb['signed_ci_low']:+.2f}, {vb['signed_ci_high']:+.2f}]"
+            assert m_row[6] == f"{vb['signed_p_hc3']:.3f}"
+        else:
+            n50 = df_src[(df_src["sample"] == samp) & (df_src["outcome"] == outc) & (df_src["slug"] == "nifty_50")].iloc[0]
+            bnk = df_src[(df_src["sample"] == samp) & (df_src["outcome"] == outc) & (df_src["slug"] == "nifty_bank")].iloc[0]
+            assert m_row[1] == str(int(n50["n_total"]))
+            assert m_row[2] == str(int(n50["n_nonzero_surprise"]))
+            assert m_row[3] == f"{n50['beta_per_25bps']:+.2f} pp [{n50['hc3_ci_low']:+.2f}, {n50['hc3_ci_high']:+.2f}]"
+            assert m_row[4] == f"{n50['p_value_hc3']:.3f}"
+            assert m_row[5] == f"{bnk['beta_per_25bps']:+.2f} pp [{bnk['hc3_ci_low']:+.2f}, {bnk['hc3_ci_high']:+.2f}]"
+            assert m_row[6] == f"{bnk['p_value_hc3']:.3f}"
 
-    # --- Table A2: Secondary Benchmark-Adjusted & Multi-Day Windows ---
+    # --- Table A2: Secondary Benchmark-Adjusted, Cumulative [0,+5], and Post-Day-0 [+1,+5] / Day +1 ---
     mrel = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "mrel_0")].set_index("slug")
     mmar = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "mm_ar_0")].set_index("slug")
     r01 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0_1")].set_index("slug")
     r05 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0_5")].set_index("slug")
-    rm1 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_m1")].set_index("slug")
-    abs05 = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_0_5")].set_index("slug")
+    rp15 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_p1_5")].set_index("slug")
+    rp1 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_p1")].set_index("slug")
+    absp15 = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_p1_5")].set_index("slug")
     assert len(ta2["rows"]) == 9
     for idx_row, slug in zip(ta2["rows"], slug_order, strict=True):
         if slug == "nifty_50":
@@ -236,39 +309,61 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             assert idx_row[2] == f"{mmar.loc[slug, 'beta_per_25bps']:+.2f} pp ({mmar.loc[slug, 'p_value_hc3']:.3f})"
         assert idx_row[3] == f"{r01.loc[slug, 'beta_per_25bps']:+.2f} pp ({r01.loc[slug, 'p_value_hc3']:.3f})"
         assert idx_row[4] == f"{r05.loc[slug, 'beta_per_25bps']:+.2f} pp ({r05.loc[slug, 'p_value_hc3']:.3f})"
-        assert idx_row[5] == f"{rm1.loc[slug, 'beta_per_25bps']:+.2f} pp ({rm1.loc[slug, 'p_value_hc3']:.3f})"
-        assert idx_row[6] == f"{abs05.loc[slug, 'perm_p']:.3f}"
+        assert idx_row[5] == f"{rp15.loc[slug, 'beta_per_25bps']:+.2f} pp ({rp15.loc[slug, 'p_value_hc3']:.3f})"
+        assert idx_row[6] == f"{rp1.loc[slug, 'beta_per_25bps']:+.2f} pp ({rp1.loc[slug, 'p_value_hc3']:.3f})"
+        assert idx_row[7] == f"{absp15.loc[slug, 'perm_p']:.3f}"
 
 
 def test_audit_report_tables_match_source_data() -> None:
     ar_text = (RESULTS_DIR / "audit_report.md").read_text(encoding="utf-8")
     ar_tables = _parse_markdown_tables(ar_text)
-    assert len(ar_tables) == 4, f"Expected 4 tables in audit_report.md, found {len(ar_tables)}"
+    assert len(ar_tables) == 5, f"Expected 5 tables in audit_report.md, found {len(ar_tables)}"
 
-    yf_tbl, abs_tbl, reg_tbl, ois_tbl = ar_tables
+    yf_tbl, ann_tbl, abs_tbl, reg_tbl, ois_tbl = ar_tables
     assert len(yf_tbl["rows"]) == 9
+    assert len(ann_tbl["rows"]) == 11
     assert len(abs_tbl["rows"]) == 9
     assert len(reg_tbl["rows"]) == 9
     assert len(ois_tbl["rows"]) == 10
 
+    ann_df = pd.read_csv(TABLES_DIR / "annual_mpc_coverage.csv")
     rq1 = pd.read_csv(TABLES_DIR / "rq1_rq3_abs_returns_summary.csv")
     rq2 = pd.read_csv(TABLES_DIR / "rq2_rq3_signed_regression_summary.csv")
     ts_df = pd.read_csv(TABLES_DIR / "timestamp_sensitivity_2022_05_04.csv")
+    vol_df = pd.read_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv").set_index("slug")
     abs_d0 = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_0")].set_index("slug")
     sig_d0 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0")].set_index("slug")
-    slug_order = ["nifty_50", "nifty_bank", "nifty_it", "nifty_auto", "nifty_pharma", "nifty_realty", "nifty_fmcg", "nifty_metal", "nifty_psu_bank"]
+    slug_order = [
+        "nifty_50",
+        "nifty_bank",
+        "nifty_it",
+        "nifty_auto",
+        "nifty_pharma",
+        "nifty_realty",
+        "nifty_fmcg",
+        "nifty_metal",
+        "nifty_psu_bank",
+    ]
+
+    for row, (_, a) in zip(ann_tbl["rows"], ann_df.iterrows(), strict=True):
+        assert row[0] == str(int(a["year"]))
+        assert row[1] == str(int(a["total_mpc"]))
+        assert row[2] == str(int(a["included_40"]))
+        assert row[3] == str(int(a["excluded_23"]))
 
     for row, slug in zip(abs_tbl["rows"], slug_order, strict=True):
         s = abs_d0.loc[slug]
         assert row[4] == f"{s['diff_mean']:+.2f} pp"
         assert row[6] == f"{s['perm_p']:.3f}"
+        assert row[7] == f"{s['welch_p']:.3f}"
 
     for row, slug in zip(reg_tbl["rows"], slug_order, strict=True):
         s = sig_d0.loc[slug]
+        v = vol_df.loc[slug]
         assert row[1] == f"{s['beta_per_25bps']:+.2f} pp"
         assert row[4] == f"{s['p_value_hc3']:.3f}"
+        assert row[6] == f"{v['signed_beta_vol_ctrl']:+.2f} pp ({v['signed_p_hc3']:.3f})"
 
-    # Verify Section 3C Market OIS rows match rq2 & ts_df
     ois_checks = [
         (rq2, "rbi_ois_box_iii2_all", "nifty_50"),
         (rq2, "rbi_ois_box_iii2_all", "nifty_bank"),
@@ -295,16 +390,21 @@ def test_manuscript_and_report_audit_rules_enforced() -> None:
     ar = (RESULTS_DIR / "audit_report.md").read_text(encoding="utf-8")
     rm = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
 
-    # Metadata & disclosures
+    # Required title, metadata & disclosures
+    assert ms.splitlines()[0] == f"# {EXPECTED_TITLE}"
+    assert EXPECTED_TITLE in rm
+    assert EXPECTED_TITLE in ar
     assert "**Author:** Abhijeet Nayak" in ms
     assert "December 4, 2026" in ms
     assert "https://github.com/abhi06032005/rbi-market-reaction-research" in ms
     assert "**Keywords:**" in ms
     assert "AI Assistance" in ms
     assert "10.1016/j.iref.2016.09.007" in ms
+    assert "10.1111/jmcb.13144" in ms
+    assert "Lakdawala and Sengupta (2025)" in ms
     assert "Id=22190" in ms
 
-    # Required fixes reflected in prose
+    # Required audit corrections reflected across manuscript, report, and README
     for doc in (ms, ar, rm):
         low = re.sub(r"[*`]", "", doc.lower())
         assert "8 tightening" in low
@@ -315,17 +415,22 @@ def test_manuscript_and_report_audit_rules_enforced() -> None:
         assert "robustness battery" not in low
         assert "directional slopes" not in low
         assert "specification invariance" not in low
+        assert "0.715%" in doc and "0.649%" in doc
+        assert "retrospective" in low
+        assert "welch" in low
         assert "pp" in doc
 
     assert "19 holds" in ms or "19 rate holds" in ms
-    assert "six trading sessions" in ms.lower()
-    assert "economist survey" in ms.lower()
-    assert "market-implied" in ms.lower()
+    assert "six sessions" in ms.lower() or "six trading sessions" in ms.lower()
+    assert "exchangeability" in ms.lower()
+    assert "announcement-day association" in ms.lower()
+    assert "[+1,+5]" in ms
     assert "nifty auto" in ms.lower() and "+0.02 pp" in ms
     assert "across every index, unexpected decisions" not in ms.lower()
     assert "only the unscheduled may 4, 2022" not in ms.lower()
     assert "confirming markets digested" not in ms.lower()
     assert "10.1016/j.iref.2016.08.004" not in ms
+    assert "Unresolved Issues" in ar
 
     # Abstract word count (150-200 words, plain English)
     abs_match = re.search(r"## Abstract\s*\n(.*?)\n---", ms, flags=re.DOTALL)

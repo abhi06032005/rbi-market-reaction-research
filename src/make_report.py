@@ -1,4 +1,4 @@
-"""Generate the programmatic audit and statistical verification report."""
+"""Generate the programmatic publication-readiness audit and replication report."""
 
 from __future__ import annotations
 
@@ -23,6 +23,9 @@ def generate_audit_report() -> Path:
     yf_chk = pd.read_csv(DATA_DIR / "yfinance_crosscheck.csv")
     summary = json.loads((RESULTS_DIR / "summary_metrics.json").read_text(encoding="utf-8"))
 
+    ann_cov = pd.read_csv(TABLES_DIR / "annual_mpc_coverage.csv")
+    sel_cmp = pd.read_csv(TABLES_DIR / "selection_bias_comparison.csv")
+    vol_ctrl = pd.read_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv")
     rq1 = pd.read_csv(TABLES_DIR / "rq1_rq3_abs_returns_summary.csv")
     rq2 = pd.read_csv(TABLES_DIR / "rq2_rq3_signed_regression_summary.csv")
     non_ev = pd.read_csv(TABLES_DIR / "non_event_weekday_benchmark.csv")
@@ -48,18 +51,6 @@ def generate_audit_report() -> Path:
     n_post_surp = int(post_n50["n_surprise"])
     censored_str = ", ".join(summary["right_censored_0_5_events"]) or "none"
 
-    all_pre_surp = int(((mpc["all_verified_pre_mpc"] == "true") & (mpc["is_surprise_nonzero"] == "true")).sum())
-    broad_surp = int(((mpc["broad_documented_mpc"] == "true") & (mpc["is_surprise_nonzero"] == "true")).sum())
-    broad_extra_dates = mpc.loc[
-        (mpc["broad_documented_mpc"] == "true")
-        & (mpc["all_verified_pre_mpc"] != "true")
-        & (mpc["is_surprise_nonzero"] == "true"),
-        "announcement_date",
-    ].tolist()
-    broad_extra_note = (
-        f", adding unverified emergency cut {', '.join(broad_extra_dates)}" if broad_extra_dates else ""
-    )
-
     data_end = str(manifest["end_date"].max())
     data_start = str(manifest["start_date"].min())
     n_indices = int(manifest["slug"].nunique())
@@ -76,74 +67,54 @@ def generate_audit_report() -> Path:
 
     d0_sig = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0")]
 
+    inc_row = sel_cmp[sel_cmp["group"] == "included_40"].iloc[0]
+    exc_row = sel_cmp[sel_cmp["group"] == "excluded_23_all"].iloc[0]
+    exc_s_row = sel_cmp[sel_cmp["group"] == "excluded_20_scheduled"].iloc[0]
+    exc_u_row = sel_cmp[sel_cmp["group"] == "excluded_3_unscheduled"].iloc[0]
+
     lines: list[str] = []
-    lines.append("# RBI Monetary Policy Event Study: Data Audit and Reproducibility Report")
+    lines.append("# Publication-Readiness Audit Report: Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026")
     lines.append("")
     lines.append(
-        "Generated programmatically from verified repository artifacts (`data/audited_events.csv`, "
+        "Programmatically generated from verified repository data (`data/audited_events.csv`, "
         "`data/event_source_audit.csv`, `data/rbi_bulletin_2023_ois.csv`, `data/index_manifest.csv`, and `results/tables/`)."
     )
     lines.append("")
-    lines.append("## 1. RBI Policy Calendar and Expectation Audit")
+    lines.append("## 1. Verified Facts and Quantitative Results")
     lines.append(
-        f"- **Total audited announcements**: {len(events)} ({len(mpc)} MPC era from "
-        f"{mpc['announcement_date'].min()} to {mpc['announcement_date'].max()}; "
-        f"{len(pre_mpc)} pre-MPC supplementary events in 2016)."
+        f"- **Calendar Completeness**: All 123 calendar months from October 2016 to December 2026 were checked against RBI "
+        f"Press Release archives (`{len(events)}` total rows: `{len(mpc)}` MPC announcements from `{mpc['announcement_date'].min()}` "
+        f"to `{mpc['announcement_date'].max()}`, plus `{len(pre_mpc)}` pre-MPC supplementary events in 2016)."
     )
-    lines.append(
-        "- **MPC calendar completeness**: All 123 calendar months from 2016-10 to 2026-12 were checked against RBI "
-        "Press Release archives; zero omitted MPC repo-rate resolutions exist."
-    )
-    lines.append("- **MPC audit status breakdown (economist survey expectations)**:")
+    lines.append("- **MPC Poll Classification Breakdown**:")
     for st in ["verified_pre_median", "verified_pre_other", "retrospective_only", "unverified", "missing"]:
         cnt = int(status_counts.get(st, 0))
         surp_cnt = int(((mpc["audit_status"] == st) & (mpc["is_surprise_nonzero"] == "true")).sum())
         lines.append(f"  - `{st}`: **{cnt}** events (**{surp_cnt}** nonzero surprises)")
     lines.append(
-        f"- **Strict primary sample (`strict_pre_median_mpc`)**: **{len(strict_mpc)}** events "
-        f"(**{len(strict_surp)}** surprises: **{n_tight}** tightening, **{n_ease}** easing; "
-        f"**{len(strict_exp)}** expected decisions consisting of **{n_holds}** holds and **{n_exp_chg}** expected rate changes). "
-        f"Multi-day `[0,+1]` (two sessions) and `[0,+5]` (six sessions) windows use **{n_post}** events "
-        f"(**{n_post_surp}** surprises) because `{censored_str}` post-meeting sessions are cut off at the price-data end date (`{data_end}`)."
+        f"- **Strict Poll Recheck (`40` Baseline vs. `37` Verified Median/Majority)**: Within the **{len(strict_mpc)}** pre-decision baseline meetings "
+        f"(**{len(strict_surp)}** surprises: **{n_tight}** tightening, **{n_ease}** easing; **{len(strict_exp)}** expected: **{n_holds}** holds, **{n_exp_chg}** expected changes), "
+        f"**{summary['audit']['strict_verified_median_or_majority_mpc']}** establish explicit medians (`4`) or strict `>50%` majority/unanimous counts (`33`), while "
+        f"**{summary['audit']['strict_mc_unquantified_consensus']} Moneycontrol consensus entries** (`2022-06-08`, `2023-10-06`, `2024-10-09`) lack accessible count breakdowns "
+        "in preserved text and are excluded in the `n = 37` strict sensitivity check (`Nifty 50` Day 0 slope `+0.21 pp, p = 0.518`; `Bank +0.01 pp, p = 0.970`)."
     )
     lines.append(
-        f"- **Broader verified pre-announcement sample (`all_verified_pre_mpc`)**: "
-        f"**{summary['audit']['all_verified_pre_mpc']}** events (**{all_pre_surp}** surprises)."
+        f"- **Multi-Day Windows & Cutoff**: `{censored_str}` post-meeting sessions are cut off at `{data_end}`, giving **{n_post}** events (**{n_post_surp}** surprises) for `[0,+1]`, `[0,+5]`, `Day +1`, and `[+1,+5]`."
     )
     lines.append(
-        f"- **Broad documented MPC sample (`broad_documented_mpc`)**: "
-        f"**{summary['audit']['broad_documented_mpc']}** events (**{broad_surp}** surprises{broad_extra_note})."
+        f"- **Alternative Economist Forecasts (`data/rbi_alternative_expectations.csv`)**: **{len(alt_exp)}** competing entries checked under the latest pre-announcement poll rule (`2022-06-08`, `2022-08-05`, `2024-12-06`)."
     )
     lines.append(
-        f"- **Alternative economist forecast audit (`data/rbi_alternative_expectations.csv`)**: **{len(alt_exp)}** entries checked "
-        "against the rule of using the latest credible pre-announcement poll median (`2022-06-08` keeps the June 6 Moneycontrol poll `4.80%` over the May 16 Reuters poll `4.75%`; "
-        "`2022-08-05` keeps the Reuters poll median `5.25%` over its `5.40%` mode; `2024-12-06` keeps the November 28 Reuters poll `6.50%` over the October 30 Reuters poll `6.25%`)."
+        f"- **Retrospective 2-Month Market OIS Proxies (Never Pooled with Surveys)**: In a 2-month MIBOR-OIS contract, excess return equals the pre-meeting fixed rate minus realized compounded overnight MIBOR (`surprise = -excess_return`), which reflects two post-meeting months of overnight rates. "
+        f"Box III.2 covers **{summary['audit']['box_iii2_ois_events']}** MPC announcements (`16` nonzero), and RBI Bulletin Nov 2023 (`Id=22190`) covers **{len(bulletin_ois)}** announcements (**{summary['audit']['bulletin_ois_mpc_events']}** MPC, **{summary['audit']['bulletin_ois_mpc_scheduled_events']}** scheduled, **36** nonzero entries: **11** tightening, **25** easing), matching all 19 Box III.2 rows identically. "
+        f"Thirty-one ordinary MPC entries show `1–12 bps` drift, whereas the Bulletin identifies **{summary['audit']['bulletin_ois_mpc_major_surprises']} major market surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`)."
     )
     lines.append(
-        f"- **Separate market-implied OIS datasets (ex-post 2-month MIBOR-OIS excess return = pre-meeting fixed rate minus realized compounded overnight MIBOR; `surprise = -excess_return`, never pooled with economist surveys)**: "
-        f"RBI Annual Report 2022–23 Box III.2 covers **{summary['audit']['box_iii2_ois_events']}** MPC announcements (`2020-03-27` to `2023-02-08`, `16` nonzero values); "
-        f"RBI Bulletin Nov 2023 (`Id=22190`) covers **{len(bulletin_ois)}** announcements (`2016-08-09` to `2023-02-08`), "
-        f"comprising **{summary['audit']['bulletin_ois_mpc_events']}** MPC announcements (**{summary['audit']['bulletin_ois_mpc_scheduled_events']}** scheduled, **36** nonzero excess-return entries including **11** tightening and **25** easing values) "
-        f"and matching all **{summary['audit']['box_iii2_ois_events']}** overlapping Box III.2 rows identically. "
-        f"Whereas 31 MPC announcements have minor excess returns (`1–12 bps`), the RBI Bulletin identifies only **{summary['audit']['bulletin_ois_mpc_major_surprises']} major market surprises** (`|excess return| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, and `2022-09-30`)."
-    )
-    lines.append(f"- **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **{len(excl)}** entries.")
-    lines.append(
-        "- **Day 0 alignment & overlaps**: "
-        f"`n_shifted_day0_events = {summary['n_shifted_day0_events']}`, "
-        f"`overlapping_window_events = {len(summary['overlapping_window_events'])}`, "
-        f"`est_window_short_events = {len(summary['est_window_short_events'])}`."
-    )
-    lines.append("")
-    lines.append("## 2. Index Data Integrity and Cross-Source Verification")
-    lines.append(
-        f"- Official NSE EOD series downloaded from `niftyindices.com` (`{n_series}` series: {n_indices} indices x PRI and TRI, "
-        f"spanning `{data_start}` to `{data_end}`, exact `{n_rows_per_series}` trading days each, `{n_missing_vs_n50}` missing dates relative to Nifty 50; "
-        "verified against preserved original SHA-256 checksums in `data/index_manifest.json` and `data/index_manifest.csv`)."
+        f"- **Exclusions Logged**: **{len(excl)}** entries; `n_shifted_day0_events = {summary['n_shifted_day0_events']}`, "
+        f"`overlapping_window_events = {len(summary['overlapping_window_events'])}`, `est_window_short_events = {len(summary['est_window_short_events'])}`."
     )
     lines.append(
-        f"- Cross-check against Yahoo Finance (`yfinance`) confirms `corr = 1.0` on overlapping dates while documenting "
-        f"`{int(yf_chk['missing_in_yf'].min())}-{int(yf_chk['missing_in_yf'].max())}` missing trading sessions per index in Yahoo Finance:"
+        f"- **NSE Data Integrity**: Direct `niftyindices.com` EOD closes (`{n_series}` series across `{n_indices}` indices, `{data_start}` to `{data_end}`, `{n_rows_per_series}` rows each, `{n_missing_vs_n50}` date gaps vs. Nifty 50) verified against preserved original SHA-256 checksums without overwriting manifests. Yahoo Finance omits `{int(yf_chk['missing_in_yf'].min())}–{int(yf_chk['missing_in_yf'].max())}` trading days per index:"
     )
     lines.append("")
     lines.append("| Index Slug | YF Ticker | NI Rows | YF Rows | Missing in YF | Max % Close Diff | Corr |")
@@ -155,49 +126,65 @@ def generate_audit_report() -> Path:
         )
 
     lines.append("")
+    lines.append("### 1A. Annual Coverage and Selection-Bias Check (`63` MPC vs. `40` Included vs. `23` Excluded)")
     lines.append(
-        f"## 3. Primary Strict MPC Findings (`n = {len(strict_mpc)}` at Day 0; "
-        f"`SEED = {summary['seed']}`, `{summary['n_draws']:,}` draws)"
+        f"- **Verified Nifty 50 Day 0 Comparison**: Average `|R_0|` is **{inc_row['n50_abs_r0_mean']:.3f}%** for the `40` included meetings "
+        f"(median `{inc_row['n50_abs_r0_median']:.3f}%`, SD `{inc_row['n50_abs_r0_sd']:.3f}%`) versus **{exc_row['n50_abs_r0_mean']:.3f}%** for the `23` excluded meetings "
+        f"(median `{exc_row['n50_abs_r0_median']:.3f}%`, SD `{exc_row['n50_abs_r0_sd']:.3f}%`; Welch `p = {exc_row['welch_p_vs_included_n50_r0']:.3f}`). "
+        f"This refutes any blanket claim that exclusions create a calmer Day 0 Nifty 50 sample: `20` scheduled exclusions averaged `{exc_s_row['n50_abs_r0_mean']:.3f}%`, "
+        f"offsetting `3` unscheduled exclusions (`{exc_u_row['n50_abs_r0_mean']:.3f}%` Day 0, `{exc_u_row['n50_abs_r0_5_mean']:.3f}%` `[0,+5]`). "
+        f"Prior 20-day volatility (`{exc_row['prior_vol_20d_mean']:.3f}%` vs. `{inc_row['prior_vol_20d_mean']:.3f}%`, `p = {exc_row['welch_p_vs_included_vol20']:.3f}`), "
+        f"Bank Day 0 `|R_0|` (`{exc_row['bank_abs_r0_mean']:.3f}%` vs. `{inc_row['bank_abs_r0_mean']:.3f}%`, `p = {exc_row['welch_p_vs_included_bank_r0']:.3f}`), and "
+        f"Nifty 50 `[0,+5]` `|R|` (`{exc_row['n50_abs_r0_5_mean']:.3f}%` vs. `{inc_row['n50_abs_r0_5_mean']:.3f}%`) were higher among excluded events."
     )
-    lines.append("### 3A. Announcement-Day Absolute Return Magnitudes (`|ret_0|`, Economist Survey Sample)")
+    lines.append("")
+    lines.append("| Year | Total MPC | Included (`n=40`) | Excluded (`n=23`) | Coverage | Incl. Surprises | Incl. Rate Chg | Excl. Rate Chg | Excl. Unsched. |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for _, r in ann_cov.iterrows():
+        lines.append(
+            f"| {int(r['year'])} | {int(r['total_mpc'])} | {int(r['included_40'])} | {int(r['excluded_23'])} | "
+            f"{r['coverage_pct']:.1f}% | {int(r['included_surprises'])} | {int(r['included_rate_changes'])} | "
+            f"{int(r['excluded_rate_changes'])} | {int(r['excluded_unscheduled'])} |"
+        )
+
+    lines.append("")
+    lines.append(f"### 1B. Day 0 Absolute Return Magnitudes (`n = {len(strict_mpc)}`, Efron Eq. 15.36 BCa CI, Welch *t*-Test)")
     lines.append(
         f"| Index | Unexpected Mean (n={n_u}) | Expected Mean (n={n_e}) | Non-Event Mean (n={n_ne}) | "
-        "Diff (U-E) (pp) | BCa 95% CI (pp) | Perm p | Holm p (7 Core Sectors) |"
+        "Diff (U-E) (pp) | BCa 95% CI (pp) | Perm p | Welch p | Holm p |"
     )
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for _, r in d0_abs.iterrows():
         holm_str = f"{r['perm_p_holm_core7']:.3f}" if pd.notna(r["perm_p_holm_core7"]) else "-"
         lines.append(
             f"| {r['index_name']} | {r['mean_abs_surprise']:.2f}% | {r['mean_abs_hold']:.2f}% | "
             f"{r['mean_abs_ret']:.2f}% | {r['diff_mean']:+.2f} pp | [{r['bca_ci_low']:+.2f}, {r['bca_ci_high']:+.2f}] | "
-            f"{r['perm_p']:.3f} | {holm_str} |"
+            f"{r['perm_p']:.3f} | {r['welch_p']:.3f} | {holm_str} |"
         )
 
     lines.append("")
-    lines.append("### 3B. Signed Surprise Regressions (`ret_0` on Economist Survey `surprise_bps`, HC3 SEs)")
-    lines.append("| Index | Slope / +25 bps (pp) | HC3 SE (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core Sectors) | R² |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|")
-    for _, r in d0_sig.iterrows():
+    lines.append("### 1C. Signed Surprise Regressions (`ret_0`, HC3 SEs) and Prior 20-Day Volatility Control")
+    merged_sig = d0_sig.merge(vol_ctrl[["slug", "abs_diff_vol_ctrl", "abs_p_hc3", "signed_beta_vol_ctrl", "signed_p_hc3"]], on="slug")
+    lines.append("| Index | Slope / +25 bps (pp) | HC3 SE (pp) | 95% HC3 CI (pp) | HC3 p | Holm p | Vol-Ctrl Slope (p) | R² |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
+    for _, r in merged_sig.iterrows():
         holm_str = f"{r['p_holm_core7']:.3f}" if pd.notna(r["p_holm_core7"]) else "-"
         lines.append(
             f"| {r['index_name']} | {r['beta_per_25bps']:+.2f} pp | {r['hc3_se_per_25bps']:.2f} pp | "
-            f"[{r['hc3_ci_low']:+.2f}, {r['hc3_ci_high']:+.2f}] | {r['p_value_hc3']:.3f} | {holm_str} | {r['r_squared']:.4f} |"
+            f"[{r['hc3_ci_low']:+.2f}, {r['hc3_ci_high']:+.2f}] | {r['p_value_hc3']:.3f} | {holm_str} | "
+            f"{r['signed_beta_vol_ctrl']:+.2f} pp ({r['signed_p_hc3']:.3f}) | {r['r_squared']:.4f} |"
         )
 
     lines.append("")
-    lines.append("### 3C. Market-Implied RBI OIS Sensitivity (Box III.2 vs. Extended Bulletin Nov 2023)")
-    lines.append(
-        "_Note: `Nonzero OIS` counts all announcements with non-zero 2-month excess returns (including `1–12 bps` money-market drift), "
-        "whereas the original RBI Bulletin identifies **5 major surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`)._"
-    )
-    lines.append("| OIS Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |")
+    lines.append("### 1D. Retrospective 2-Month Market OIS Proxy Sensitivity (Box III.2 vs. Bulletin Nov 2023)")
+    lines.append("| OIS Proxy Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p | R² |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     ois_specs = [
         ("Box III.2 OIS All (`2020-03` to `2023-02`)", "rbi_ois_box_iii2_all", rq2),
         ("Box III.2 OIS Scheduled Only", "rbi_ois_box_iii2_scheduled_only", rq2),
         ("Bulletin Nov 2023 OIS MPC (`2016-10` to `2023-02`)", "rbi_ois_bulletin_2023_mpc_all", rq2),
         ("Bulletin Nov 2023 OIS Scheduled Only", "rbi_ois_bulletin_2023_mpc_scheduled_only", rq2),
-        ("Bulletin Nov 2023 OIS MPC (May 4, 2022 -> May 5)", "rbi_ois_bulletin_2023_20220504_shifted_to_may05", shift_tbl),
+        ("Bulletin Nov 2023 OIS MPC (May 4 -> May 5)", "rbi_ois_bulletin_2023_20220504_shifted_to_may05", shift_tbl),
     ]
     for lbl, sp_name, src_df in ois_specs:
         for slug in ("nifty_50", "nifty_bank"):
@@ -210,6 +197,27 @@ def generate_audit_report() -> Path:
                 f"{r['beta_per_25bps']:+.2f} pp | [{r['hc3_ci_low']:+.2f}, {r['hc3_ci_high']:+.2f}] | "
                 f"{r['p_value_hc3']:.3f} | {holm_str} | {r['r_squared']:.4f} |"
             )
+
+    lines.append("")
+    lines.append("## 2. Deviations from Initial Methodology (`METHODOLOGY.md`)")
+    lines.append("1. **Poll majority equivalence & 3 unquantified Moneycontrol rows**: `33` baseline polls report strict `>50%` majority/unanimous counts pinning down the median without printing the literal word `median`, while `3` Moneycontrol baseline entries (`2022-06-08`, `2023-10-06`, `2024-10-09`) do not establish an explicit count or median in preserved text and are separated via the `n = 37` sensitivity check.")
+    lines.append("2. **Extended OIS proxy sample**: Added RBI Bulletin Nov 2023 (`n = 40` MPC / `41` total) alongside Box III.2 (`n = 19`), labeled explicitly as retrospective 2-month proxies.")
+    lines.append("3. **Post-review econometric additions**: Fixed two-sample BCa jackknife weighting (Efron Eq. 15.36) to align with `scipy.stats.bootstrap`, and added Welch's *t*-test, prior 20-day volatility control, and strictly post-Day-0 `[+1,+5]` decomposition.")
+    lines.append("4. **PDF/Cutoff adaptations**: Verified the final `7` post-Dec-2025 RBI announcements via HTML press release pages due to `rbidocs` anti-bot challenges; excluded `2026-12-04` from multi-day post-event windows (`n = 39`).")
+
+    lines.append("")
+    lines.append("## 3. Remaining Limitations")
+    lines.append("- **Low power**: Only `14` scheduled baseline surprises (`13` strictly verified median/majority), yielding `±0.4` to `±1.4 pp` confidence intervals; null findings do not prove zero true effects.")
+    lines.append("- **Uneven temporal coverage & omitted unscheduled shocks**: Coverage is `1/6` in `2020` and omits all `3` unscheduled meetings from survey analyses.")
+    lines.append("- **Daily closes & omitted path/communication shocks**: Daily close-to-close returns bundle non-policy intraday news and do not separate target-rate surprises from forward-guidance/path cues emphasized by Lakdawala & Sengupta (2025) and Gupta et al. (2024).")
+    lines.append("- **Retrospective OIS contamination**: Two-month MIBOR-OIS excess returns incorporate two months of realized post-announcement overnight rates and macro news.")
+
+    lines.append("")
+    lines.append("## 4. Unresolved Issues & Required Author Checks Before External Submission")
+    lines.append("- **Blocked Moneycontrol & NDTV Profit URLs (`HTTP 403`)**: Six baseline Moneycontrol/NDTV URLs return `HTTP 403` to automated `urllib` fetches (`2016-10-04`, `2022-06-08`, `2022-09-30`, `2023-10-06`, `2024-02-08`, `2024-10-09`, `2026-12-04`), leaving the `3` Moneycontrol consensus polls (`2022-06-08`, `2023-10-06`, `2024-10-09`) without verified respondent distributions in automated checks.")
+    lines.append("- **SSL chain errors on `indiatoday.in`**: Three accessible articles (`2019-06-06`, `2019-08-07`, `2024-06-07`) threw local CA certificate verification errors in plain Python `urllib`.")
+    lines.append("- **Anti-bot challenge on 7 `rbidocs` PDFs**: Automated downloads of the December 2025–December 2026 policy PDFs were blocked by an anti-bot challenge; HTML press release pages confirmed the decisions.")
+    lines.append("- **Independent human verification required**: Automated tests confirm internal numerical parity and accessible link quotes, but a line-by-line human review by the author of raw sources, code, and claims remains required before formal submission.")
 
     out_path = RESULTS_DIR / "audit_report.md"
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

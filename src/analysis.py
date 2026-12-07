@@ -78,22 +78,20 @@ def bootstrap_diff_means(
 
     pct_lo, pct_hi = np.percentile(boot, [2.5, 97.5])
 
-    # Two-sample BCa bias-correction z0 and jackknife acceleration a
-    prop_lt = float(np.mean(boot < obs))
+    # Two-sample BCa bias-correction z0 (mid-rank) and Efron Eq. 15.36 jackknife acceleration a
+    prop_lt = (float(np.sum(boot < obs)) + 0.5 * float(np.sum(boot == obs))) / float(n_draws)
     prop_lt = min(max(prop_lt, 1.0 / (n_draws + 1.0)), 1.0 - 1.0 / (n_draws + 1.0))
     z0 = float(stats.norm.ppf(prop_lt))
 
-    jack_vals = []
     mean1 = float(np.mean(x1))
     mean0 = float(np.mean(x0))
-    for i in range(n1):
-        jack_vals.append(float(np.delete(x1, i).mean() - mean0))
-    for j in range(n0):
-        jack_vals.append(float(mean1 - np.delete(x0, j).mean()))
-    jv = np.asarray(jack_vals, dtype=float)
-    u = jv.mean() - jv
-    denom = 6.0 * (np.sum(u**2) ** 1.5)
-    accel = float(np.sum(u**3) / denom) if denom > 1e-12 else 0.0
+    j1 = np.array([float(np.delete(x1, i).mean() - mean0) for i in range(n1)], dtype=float)
+    j0 = np.array([float(mean1 - np.delete(x0, j).mean()) for j in range(n0)], dtype=float)
+    u1 = (n1 - 1.0) * (j1.mean() - j1)
+    u0 = (n0 - 1.0) * (j0.mean() - j0)
+    num = float(np.sum(u1**3) / (n1**3) + np.sum(u0**3) / (n0**3))
+    denom = 6.0 * float(np.sum(u1**2) / (n1**2) + np.sum(u0**2) / (n0**2)) ** 1.5
+    accel = float(num / denom) if denom > 1e-12 else 0.0
 
     def _bca_q(z_alpha: float) -> float:
         denom_z = 1.0 - accel * (z0 + z_alpha)
@@ -189,11 +187,17 @@ def summarize_abs_surprise_vs_hold(
 
         boot = bootstrap_diff_means(s_vals, h_vals, seed=SEED + i, n_draws=N_DRAWS)
         perm_p = two_sided_permutation_diff_means(s_vals, h_vals, seed=SEED + 100 + i, n_draws=N_DRAWS)
-        mw_p = (
-            float(stats.mannwhitneyu(s_vals, h_vals, alternative="two-sided").pvalue)
-            if len(s_vals) >= 2 and len(h_vals) >= 2
-            else float("nan")
-        )
+        if len(s_vals) >= 2 and len(h_vals) >= 2:
+            mw_p = float(stats.mannwhitneyu(s_vals, h_vals, alternative="two-sided").pvalue)
+            wt_res = stats.ttest_ind(s_vals, h_vals, equal_var=False)
+            welch_t = float(wt_res.statistic)
+            welch_p = float(wt_res.pvalue)
+            v1 = float(np.var(s_vals, ddof=1)) / len(s_vals)
+            v0 = float(np.var(h_vals, ddof=1)) / len(h_vals)
+            denom_df = (v1**2) / (len(s_vals) - 1) + (v0**2) / (len(h_vals) - 1)
+            welch_df = float(((v1 + v0) ** 2) / denom_df) if denom_df > 0 else float("nan")
+        else:
+            mw_p = welch_t = welch_df = welch_p = float("nan")
         rows.append(
             {
                 "sample": sample_label,
@@ -227,6 +231,9 @@ def summarize_abs_surprise_vs_hold(
                 "bca_ci_low": boot["bca_ci_low"],
                 "bca_ci_high": boot["bca_ci_high"],
                 "perm_p": perm_p,
+                "welch_t": welch_t,
+                "welch_df": welch_df,
+                "welch_p": welch_p,
                 "mannwhitney_p": mw_p,
             }
         )
@@ -401,12 +408,149 @@ def leave_one_surprise_out(
     return pd.DataFrame(rows)
 
 
+def summarize_annual_and_selection_bias(
+    df_ret: pd.DataFrame, events_df: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compute annual MPC coverage (all 63 vs 40 included) and included vs excluded comparison."""
+    mpc = events_df[events_df["regime"] == "MPC"].copy()
+    mpc["year"] = mpc["announcement_date"].str[:4]
+    mpc["inc"] = mpc["strict_pre_median_mpc"] == "true"
+    mpc["surp_nz"] = mpc["is_surprise_nonzero"] == "true"
+    mpc["unsched"] = mpc["is_emergency_or_offcycle"] == "true"
+    mpc["rate_chg"] = pd.to_numeric(mpc["actual_change_bps"]) != 0
+
+    ann_rows: list[dict[str, Any]] = []
+    for yr, grp in mpc.groupby("year", sort=True):
+        inc_g = grp[grp["inc"]]
+        exc_g = grp[~grp["inc"]]
+        ann_rows.append(
+            {
+                "year": str(yr),
+                "total_mpc": int(len(grp)),
+                "included_40": int(len(inc_g)),
+                "excluded_23": int(len(exc_g)),
+                "coverage_pct": float(100.0 * len(inc_g) / len(grp)),
+                "included_surprises": int(inc_g["surp_nz"].sum()),
+                "included_rate_changes": int(inc_g["rate_chg"].sum()),
+                "excluded_rate_changes": int(exc_g["rate_chg"].sum()),
+                "excluded_unscheduled": int(exc_g["unsched"].sum()),
+            }
+        )
+    ann_df = pd.DataFrame(ann_rows)
+
+    n50 = df_ret[(df_ret["regime"] == "MPC") & (df_ret["slug"] == MARKET_SLUG)].copy()
+    bnk = df_ret[(df_ret["regime"] == "MPC") & (df_ret["slug"] == "nifty_bank")].copy()
+    chg_map = dict(zip(mpc["announcement_date"], mpc["rate_chg"]))
+    n50["rate_chg"] = n50["announcement_date"].map(chg_map)
+
+    def _stats_block(label: str, n50_sub: pd.DataFrame, bnk_sub: pd.DataFrame) -> dict[str, Any]:
+        return {
+            "group": label,
+            "n_meetings": int(len(n50_sub)),
+            "n_scheduled": int(n50_sub["is_scheduled"].sum()),
+            "n_unscheduled": int((~n50_sub["is_scheduled"]).sum()),
+            "n_rate_changes": int(n50_sub["rate_chg"].sum()),
+            "n50_abs_r0_mean": float(n50_sub["abs_ret_0"].mean()),
+            "n50_abs_r0_median": float(n50_sub["abs_ret_0"].median()),
+            "n50_abs_r0_sd": float(n50_sub["abs_ret_0"].std(ddof=1)) if len(n50_sub) > 1 else float("nan"),
+            "n50_signed_r0_mean": float(n50_sub["ret_0"].mean()),
+            "prior_vol_20d_mean": float(n50_sub["mkt_vol_20d"].mean()),
+            "prior_vol_20d_median": float(n50_sub["mkt_vol_20d"].median()),
+            "bank_abs_r0_mean": float(bnk_sub["abs_ret_0"].mean()),
+            "n50_abs_r0_5_n": int(n50_sub["abs_ret_0_5"].notna().sum()),
+            "n50_abs_r0_5_mean": float(n50_sub["abs_ret_0_5"].mean()),
+            "n50_abs_rp1_5_mean": float(n50_sub["abs_ret_p1_5"].mean()),
+        }
+
+    inc50 = n50[n50["strict_pre_median_mpc"]]
+    exc50 = n50[~n50["strict_pre_median_mpc"]]
+    incb = bnk[bnk["strict_pre_median_mpc"]]
+    excb = bnk[~bnk["strict_pre_median_mpc"]]
+    exc_sched_50 = exc50[exc50["is_scheduled"]]
+    exc_sched_b = excb[excb["is_scheduled"]]
+    exc_uns_50 = exc50[~exc50["is_scheduled"]]
+    exc_uns_b = excb[~excb["is_scheduled"]]
+
+    comp_rows = [
+        _stats_block("included_40", inc50, incb),
+        _stats_block("excluded_23_all", exc50, excb),
+        _stats_block("excluded_20_scheduled", exc_sched_50, exc_sched_b),
+        _stats_block("excluded_3_unscheduled", exc_uns_50, exc_uns_b),
+    ]
+    comp_df = pd.DataFrame(comp_rows)
+
+    wt_n50 = stats.ttest_ind(inc50["abs_ret_0"], exc50["abs_ret_0"], equal_var=False)
+    wt_bnk = stats.ttest_ind(incb["abs_ret_0"], excb["abs_ret_0"], equal_var=False)
+    wt_vol = stats.ttest_ind(inc50["mkt_vol_20d"], exc50["mkt_vol_20d"], equal_var=False)
+    comp_df["welch_p_vs_included_n50_r0"] = [
+        float("nan"),
+        float(wt_n50.pvalue),
+        float(stats.ttest_ind(inc50["abs_ret_0"], exc_sched_50["abs_ret_0"], equal_var=False).pvalue),
+        float("nan"),
+    ]
+    comp_df["welch_p_vs_included_bank_r0"] = [float("nan"), float(wt_bnk.pvalue), float("nan"), float("nan")]
+    comp_df["welch_p_vs_included_vol20"] = [float("nan"), float(wt_vol.pvalue), float("nan"), float("nan")]
+    return ann_df, comp_df
+
+
+def run_vol20_control_sensitivity(
+    df_ret: pd.DataFrame, sample_mask_col: str = "strict_pre_median_mpc", sample_label: str = "strict_mpc"
+) -> pd.DataFrame:
+    """Control Day 0 |return| and signed return regressions for prior 20-session Nifty 50 volatility."""
+    sub = df_ret[df_ret[sample_mask_col].astype(bool) & df_ret["ret_0"].notna() & df_ret["mkt_vol_20d"].notna()].copy()
+    rows: list[dict[str, Any]] = []
+    for slug in ALL_SLUGS:
+        sdf = sub[(sub["slug"] == slug) & sub["surprise_bps"].notna()]
+        vol = sdf["mkt_vol_20d"].to_numpy(dtype=float)
+
+        x_ind = sdf["is_surprise_nonzero"].astype(float).to_numpy()
+        fit_abs = sm.OLS(sdf["abs_ret_0"].to_numpy(dtype=float), sm.add_constant(np.column_stack([x_ind, vol]))).fit(cov_type="HC3")
+        ci_abs = fit_abs.conf_int(alpha=0.05)
+
+        x_surp25 = sdf["surprise_bps"].to_numpy(dtype=float) / 25.0
+        fit_sig = sm.OLS(sdf["ret_0"].to_numpy(dtype=float), sm.add_constant(np.column_stack([x_surp25, vol]))).fit(cov_type="HC3")
+        ci_sig = fit_sig.conf_int(alpha=0.05)
+
+        rows.append(
+            {
+                "sample": sample_label,
+                "slug": slug,
+                "index_name": INDEX_LABELS[slug],
+                "n_total": int(len(sdf)),
+                "abs_diff_vol_ctrl": float(fit_abs.params[1]),
+                "abs_ci_low": float(ci_abs[1, 0]),
+                "abs_ci_high": float(ci_abs[1, 1]),
+                "abs_p_hc3": float(fit_abs.pvalues[1]),
+                "abs_vol_beta": float(fit_abs.params[2]),
+                "abs_vol_p_hc3": float(fit_abs.pvalues[2]),
+                "signed_beta_vol_ctrl": float(fit_sig.params[1]),
+                "signed_ci_low": float(ci_sig[1, 0]),
+                "signed_ci_high": float(ci_sig[1, 1]),
+                "signed_p_hc3": float(fit_sig.pvalues[1]),
+            }
+        )
+    out_df = pd.DataFrame(rows)
+    core_mask = out_df["slug"].isin(CORE_SECTOR_SLUGS)
+    out_df["abs_p_holm_core7"] = float("nan")
+    out_df.loc[core_mask, "abs_p_holm_core7"] = holm_bonferroni(out_df.loc[core_mask, "abs_p_hc3"].tolist())
+    out_df["signed_p_holm_core7"] = float("nan")
+    out_df.loc[core_mask, "signed_p_holm_core7"] = holm_bonferroni(out_df.loc[core_mask, "signed_p_hc3"].tolist())
+    return out_df
+
+
 def run_all_analyses() -> dict[str, Any]:
     """Execute full freeze-verified event study, hypothesis tests, and robustness suite."""
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
     audit_summary = verify_audit_and_manifests(verify_raw_hashes=True)
 
     events_df = pd.read_csv(DATA_DIR / "audited_events.csv", dtype=str).fillna("")
+    source_audit_df = pd.read_csv(DATA_DIR / "event_source_audit.csv", dtype=str).fillna("")
+    unverified_mc_dates = set(
+        source_audit_df.loc[
+            source_audit_df["poll_statistic_type"] == "mc_consensus_unverified_count",
+            "announcement_date",
+        ]
+    )
     prices_pri = load_index_prices("PRI")
     prices_tri = load_index_prices("TRI")
 
@@ -417,6 +561,14 @@ def run_all_analyses() -> dict[str, Any]:
     ret_pri.to_csv(TABLES_DIR / "event_returns_pri.csv", index=False)
     ret_tri.to_csv(TABLES_DIR / "event_returns_tri.csv", index=False)
 
+    # Annual coverage (all 63 vs 40) & selection bias comparison + prior 20-day volatility control
+    ann_cov, sel_cmp = summarize_annual_and_selection_bias(ret_pri, events_df)
+    ann_cov.to_csv(TABLES_DIR / "annual_mpc_coverage.csv", index=False)
+    sel_cmp.to_csv(TABLES_DIR / "selection_bias_comparison.csv", index=False)
+
+    vol20_ctrl = run_vol20_control_sensitivity(ret_pri)
+    vol20_ctrl.to_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv", index=False)
+
     # Non-event weekday benchmark matched to MPC calendar years
     non_event_bench = compute_non_event_benchmarks(events_df, prices_pri)
     non_event_bench.to_csv(TABLES_DIR / "non_event_weekday_benchmark.csv", index=False)
@@ -426,7 +578,16 @@ def run_all_analyses() -> dict[str, Any]:
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_0", "strict_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_0_1", "strict_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_0_5", "strict_mpc"),
+        summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_p1_5", "strict_mpc"),
+        summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_p1", "strict_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_m1", "strict_mpc"),
+        summarize_abs_surprise_vs_hold(
+            ret_pri,
+            "strict_pre_median_mpc",
+            "ret_0",
+            "strict_mpc_verified_median_majority",
+            extra_filter=~ret_pri["announcement_date"].isin(unverified_mc_dates),
+        ),
         summarize_abs_surprise_vs_hold(ret_pri, "all_verified_pre_mpc", "ret_0", "all_verified_pre_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "broad_documented_mpc", "ret_0", "broad_mpc"),
         summarize_abs_surprise_vs_hold(
@@ -479,11 +640,22 @@ def run_all_analyses() -> dict[str, Any]:
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_0", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_0_1", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_0_5", "surprise_bps", "strict_mpc"),
+        regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_p1_5", "surprise_bps", "strict_mpc"),
+        regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_p1", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "ret_m1", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_0", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_0_1", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_0_5", "surprise_bps", "strict_mpc"),
+        regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_p1_5", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mm_ar_0", "surprise_bps", "strict_mpc"),
+        regress_signed_surprise(
+            ret_pri,
+            "strict_pre_median_mpc",
+            "ret_0",
+            "surprise_bps",
+            "strict_mpc_verified_median_majority",
+            extra_filter=~ret_pri["announcement_date"].isin(unverified_mc_dates),
+        ),
         regress_signed_surprise(ret_pri, "all_verified_pre_mpc", "ret_0", "surprise_bps", "all_verified_pre_mpc"),
         regress_signed_surprise(ret_pri, "broad_documented_mpc", "ret_0", "surprise_bps", "broad_mpc"),
         regress_signed_surprise(

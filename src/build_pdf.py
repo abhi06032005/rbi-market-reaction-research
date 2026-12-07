@@ -70,9 +70,9 @@ def _draw_header_footer(canvas, doc) -> None:
     page_num = canvas.getPageNumber()
     width, height = A4
     if page_num > 1:
-        canvas.setFont("DJSans", 7.8)
+        canvas.setFont("DJSans", 7.6)
         canvas.setFillColor(colors.HexColor("#555555"))
-        canvas.drawString(0.65 * inch, height - 0.45 * inch, "How Do Unexpected RBI Rate Decisions Affect Indian Sector Stocks? (2016–2026)")
+        canvas.drawString(0.65 * inch, height - 0.45 * inch, "Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026")
         canvas.drawRightString(width - 0.65 * inch, height - 0.45 * inch, "Research Preprint")
         canvas.setStrokeColor(colors.HexColor("#dddddd"))
         canvas.setLineWidth(0.5)
@@ -108,14 +108,19 @@ def _clean_math(expr: str) -> str:
         (r"\hat{\beta}_{i,t}", "β̂<sub>i,t</sub>"),
         (r"\gamma_0", "γ<sub>0</sub>"),
         (r"\gamma_1", "γ<sub>1</sub>"),
+        (r"\varepsilon_{i, t}", "ε<sub>i,t</sub>"),
         (r"\varepsilon_{i,t}", "ε<sub>i,t</sub>"),
         (r"\frac{P_{i, t_0-1}}{P_{i, t_0-2}}", "P<sub>i,t0−1</sub> / P<sub>i,t0−2</sub>"),
         (r"\frac{P_{i, t_0+k}}{P_{i, t_0-1}}", "P<sub>i,t0+k</sub> / P<sub>i,t0−1</sub>"),
+        (r"\frac{P_{i, t_0+5}}{P_{i, t_0}}", "P<sub>i,t0+5</sub> / P<sub>i,t0</sub>"),
         (r"R_{i, [0,+k]}^{\text{rel}}", "R<sub>i,[0,+k]</sub><sup>rel</sup>"),
         (r"R_{i, [0, +k]}^{\text{rel}}", "R<sub>i,[0,+k]</sub><sup>rel</sup>"),
         (r"R_{i, 0}^{\text{rel}}", "R<sub>i,0</sub><sup>rel</sup>"),
+        (r"R_{i, [+1,+5]}", "R<sub>i,[+1,+5]</sub>"),
+        (r"R_{i, [+1, +5]}", "R<sub>i,[+1,+5]</sub>"),
         (r"R_{i, [0, +k]}", "R<sub>i,[0,+k]</sub>"),
         (r"R_{i, [0,+k]}", "R<sub>i,[0,+k]</sub>"),
+        (r"R_{i, w}", "R<sub>i,w</sub>"),
         (r"R_{i, 0}", "R<sub>i,0</sub>"),
         (r"R_{i, -1}", "R<sub>i,−1</sub>"),
         (r"|R_{[0,+1]}|", "|R<sub>[0,+1]</sub>|"),
@@ -177,7 +182,7 @@ def _inline_markup(text: str, header: bool = False) -> str:
     c = html.escape(stashed)
     code_color = "#ffffff" if header else "#1f4e78"
     c = re.sub(r"`([^`]+)`", rf'<font face="DJMono" size="7.8" color="{code_color}">\1</font>', c)
-    c = re.sub(r"\*\*([^\*]+)\*\*", r"<b>\1</b>", c)
+    c = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", c)
     c = re.sub(r"\*([^\*]+)\*", r"<i>\1</i>", c)
 
     for idx, rendered in enumerate(math_blocks):
@@ -479,7 +484,7 @@ def build_pdf() -> Path:
         rightMargin=0.65 * inch,
         topMargin=0.68 * inch,
         bottomMargin=0.65 * inch,
-        title="How Do Unexpected RBI Interest Rate Decisions Affect Indian Sector Stocks? (2016-2026)",
+        title="Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016-2026",
         author="Abhijeet Nayak",
     )
     doc.build(story, onFirstPage=_draw_header_footer, onLaterPages=_draw_header_footer)

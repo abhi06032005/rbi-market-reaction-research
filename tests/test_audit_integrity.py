@@ -15,6 +15,8 @@ def test_audit_invariants_and_manifest_pass() -> None:
     assert summary["total_events"] == 67
     assert summary["mpc_events"] == 63
     assert summary["strict_pre_median_mpc"] == 40
+    assert summary["strict_verified_median_or_majority_mpc"] == 37
+    assert summary["strict_mc_unquantified_consensus"] == 3
     assert summary["strict_surprises"] == 14
     assert summary["strict_tightening"] == 8
     assert summary["strict_easing"] == 6
@@ -157,7 +159,10 @@ def test_verified_pre_median_quotes_support_rate_and_poll() -> None:
             or (
                 str(abs(int(float(chg)))) in q
                 if chg != "0"
-                else any(w in q.lower() for w in ("hold", "unchanged", "steady", "status quo", "leave", "pause", "maintain"))
+                else any(
+                w in q.lower()
+                for w in ("hold", "unchanged", "steady", "status quo", "leave", "pause", "maintain", "no change")
+            )
             )
         )
         has_poll = any(
@@ -171,6 +176,7 @@ def test_references_bib_verified_dois_and_entries() -> None:
     bib = (PAPER_DIR / "references.bib").read_text(encoding="utf-8")
     assert "10.1016/j.iref.2016.08.004" not in bib
     assert "10.1016/j.iref.2016.09.007" in bib
+    assert "10.1111/jmcb.13144" in bib
     assert "john2023reading" in bib
     assert "Id=22190" in bib
     assert "Id=1374" in bib

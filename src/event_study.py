@@ -274,19 +274,28 @@ def build_event_returns(
         ov = overlap_flags[row_idx]
         idx0 = al.day0_idx
 
+        # Prior 20-session market volatility strictly excluding announcement Day 0
+        if idx0 is not None and idx0 >= 20:
+            vol_win = mkt_daily[idx0 - 20 : idx0]
+            vol_valid = vol_win[np.isfinite(vol_win)]
+            mkt_vol_20d = float(np.std(vol_valid, ddof=1)) if len(vol_valid) >= 15 else float("nan")
+        else:
+            mkt_vol_20d = float("nan")
+
         for slug in prices_df.columns:
             p_arr = prices_df[slug].to_numpy(dtype=float)
             r_arr = daily_rets_df[slug].to_numpy(dtype=float)
 
             if idx0 is None:
-                ret_m1 = ret_0 = ret_p1 = ret_0_1 = ret_0_5 = float("nan")
+                ret_m1 = ret_0 = ret_p1 = ret_0_1 = ret_0_5 = ret_p1_5 = float("nan")
                 ret_curves = {k: float("nan") for k in range(6)}
-                mrel_0 = mrel_0_1 = mrel_0_5 = mm_0 = mm_alpha = mm_beta = float("nan")
+                mrel_0 = mrel_0_1 = mrel_0_5 = mrel_p1_5 = mm_0 = mm_alpha = mm_beta = float("nan")
                 mm_n = 0
             else:
                 ret_m1 = simple_compounded_return_pct(p_arr, idx0 - 2, idx0 - 1)
                 ret_0 = simple_compounded_return_pct(p_arr, idx0 - 1, idx0)
                 ret_p1 = simple_compounded_return_pct(p_arr, idx0, idx0 + 1)
+                ret_p1_5 = simple_compounded_return_pct(p_arr, idx0, idx0 + 5)
                 ret_curves = {k: simple_compounded_return_pct(p_arr, idx0 - 1, idx0 + k) for k in range(6)}
                 ret_0_1 = ret_curves[1]
                 ret_0_5 = ret_curves[5]
@@ -294,14 +303,19 @@ def build_event_returns(
                 mkt_0 = simple_compounded_return_pct(mkt_prices, idx0 - 1, idx0)
                 mkt_0_1 = simple_compounded_return_pct(mkt_prices, idx0 - 1, idx0 + 1)
                 mkt_0_5 = simple_compounded_return_pct(mkt_prices, idx0 - 1, idx0 + 5)
+                mkt_p1_5 = simple_compounded_return_pct(mkt_prices, idx0, idx0 + 5)
 
                 if slug == MARKET_SLUG:
-                    mrel_0 = mrel_0_1 = mrel_0_5 = 0.0
-                    mm_0, mm_alpha, mm_beta, mm_n = 0.0, 0.0, 1.0, 100
+                    mrel_0 = 0.0 if np.isfinite(ret_0) else float("nan")
+                    mrel_0_1 = 0.0 if np.isfinite(ret_0_1) else float("nan")
+                    mrel_0_5 = 0.0 if np.isfinite(ret_0_5) else float("nan")
+                    mrel_p1_5 = 0.0 if np.isfinite(ret_p1_5) else float("nan")
+                    mm_0, mm_alpha, mm_beta, mm_n = (0.0 if np.isfinite(ret_0) else float("nan")), 0.0, 1.0, 100
                 else:
                     mrel_0 = ret_0 - mkt_0
                     mrel_0_1 = ret_0_1 - mkt_0_1
                     mrel_0_5 = ret_0_5 - mkt_0_5
+                    mrel_p1_5 = ret_p1_5 - mkt_p1_5
                     mm_0, mm_alpha, mm_beta, mm_n = estimate_market_model_residual(
                         r_arr, mkt_daily, idx0
                     )
@@ -343,6 +357,9 @@ def build_event_returns(
                 "abs_ret_0_1": abs(ret_0_1) if np.isfinite(ret_0_1) else float("nan"),
                 "ret_0_5": ret_0_5,
                 "abs_ret_0_5": abs(ret_0_5) if np.isfinite(ret_0_5) else float("nan"),
+                "ret_p1_5": ret_p1_5,
+                "abs_ret_p1_5": abs(ret_p1_5) if np.isfinite(ret_p1_5) else float("nan"),
+                "mkt_vol_20d": mkt_vol_20d,
                 "ret_cum_0": ret_curves[0],
                 "ret_cum_1": ret_curves[1],
                 "ret_cum_2": ret_curves[2],
@@ -352,6 +369,7 @@ def build_event_returns(
                 "mrel_0": mrel_0,
                 "mrel_0_1": mrel_0_1,
                 "mrel_0_5": mrel_0_5,
+                "mrel_p1_5": mrel_p1_5,
                 "mm_ar_0": mm_0,
                 "mm_alpha": mm_alpha,
                 "mm_beta": mm_beta,

@@ -152,3 +152,76 @@ def test_holm_bonferroni() -> None:
     assert math.isclose(adj[2], 0.09, abs_tol=1e-12)
     assert math.isclose(adj[1], 0.09, abs_tol=1e-12)
     assert math.isclose(adj[3], 0.50, abs_tol=1e-12)
+
+
+def test_bootstrap_diff_means_matches_scipy_bca() -> None:
+    from scipy import stats
+    from src.analysis import bootstrap_diff_means
+
+    rng = np.random.default_rng(999)
+    for k, (x1, x0) in enumerate(
+        [
+            (rng.exponential(1.1, size=14), rng.exponential(0.7, size=26)),
+            (rng.lognormal(0.0, 0.6, size=12), rng.normal(0.5, 0.4, size=22)),
+            (np.array([0.1, 0.2, 0.4, 0.9, 1.5, 2.8, 0.3, 0.7]), np.array([0.3, 0.5, 0.6, 0.8, 1.0, 0.2, 0.4, 0.9, 1.1, 1.2])),
+        ]
+    ):
+        seed = 20261207 + k
+        ours = bootstrap_diff_means(x1, x0, seed=seed, n_draws=10000)
+        sp = stats.bootstrap(
+            (x1, x0),
+            lambda a, b, axis=-1: np.mean(a, axis=axis) - np.mean(b, axis=axis),
+            n_resamples=10000,
+            method="BCa",
+            random_state=np.random.default_rng(seed),
+        )
+        assert math.isclose(ours["diff_mean"], float(np.mean(x1) - np.mean(x0)), abs_tol=1e-12)
+        assert math.isclose(ours["bca_ci_low"], float(sp.confidence_interval.low), abs_tol=0.015)
+        assert math.isclose(ours["bca_ci_high"], float(sp.confidence_interval.high), abs_tol=0.015)
+
+
+def test_post_day0_and_vol20_exclude_announcement_day() -> None:
+    dates = pd.date_range("2024-01-01", periods=35, freq="B").strftime("%Y-%m-%d").tolist()
+    rng = np.random.default_rng(101)
+    n50 = 100.0 * np.cumprod(1.0 + rng.normal(0.0, 0.01, size=35))
+    bnk = 200.0 * np.cumprod(1.0 + rng.normal(0.0, 0.012, size=35))
+
+    def _run(n50_arr: np.ndarray, bnk_arr: np.ndarray) -> pd.DataFrame:
+        prices = pd.DataFrame({"nifty_50": n50_arr, "nifty_bank": bnk_arr}, index=dates)
+        events = pd.DataFrame(
+            [
+                {
+                    "announcement_date": dates[25],
+                    "announcement_time_ist": "10:00",
+                    "regime": "MPC",
+                    "meeting_type": "scheduled",
+                    "is_scheduled": "true",
+                    "is_emergency_or_offcycle": "false",
+                    "surprise_bps": "25",
+                    "is_surprise_nonzero": "true",
+                    "surprise_direction": "tightening",
+                    "audit_status": "verified_pre_median",
+                    "strict_pre_median_mpc": "true",
+                    "all_verified_pre_mpc": "true",
+                    "broad_documented_mpc": "true",
+                    "pre_mpc_supplementary": "false",
+                    "alt_surprise_bps": "",
+                    "rbi_ois_implied_surprise_bps": "",
+                }
+            ]
+        )
+        return build_event_returns(events, prices, series_type="PRI")
+
+    base = _run(n50, bnk)
+    # Perturb prices on Day 0..+5 by +20% on Nifty 50; prior 20-day volatility (idx 5..24) must stay identical
+    n50_jump = n50.copy()
+    n50_jump[25:] *= 1.20
+    shifted = _run(n50_jump, bnk)
+    v_base = float(base.loc[base["slug"] == "nifty_50", "mkt_vol_20d"].iloc[0])
+    v_shift = float(shifted.loc[shifted["slug"] == "nifty_50", "mkt_vol_20d"].iloc[0])
+    assert math.isfinite(v_base) and math.isclose(v_base, v_shift, abs_tol=1e-12)
+
+    # Post-Day-0 [+1,+5] return is unchanged if Day 0..+5 are scaled uniformly from Day 0 close
+    rp1_5_base = float(base.loc[base["slug"] == "nifty_50", "ret_p1_5"].iloc[0])
+    rp1_5_shift = float(shifted.loc[shifted["slug"] == "nifty_50", "ret_p1_5"].iloc[0])
+    assert math.isclose(rp1_5_base, rp1_5_shift, abs_tol=1e-12)

@@ -1,27 +1,21 @@
-# RBI Monetary Policy Event Study: Data Audit and Reproducibility Report
+# Publication-Readiness Audit Report: Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026
 
-Generated programmatically from verified repository artifacts (`data/audited_events.csv`, `data/event_source_audit.csv`, `data/rbi_bulletin_2023_ois.csv`, `data/index_manifest.csv`, and `results/tables/`).
+Programmatically generated from verified repository data (`data/audited_events.csv`, `data/event_source_audit.csv`, `data/rbi_bulletin_2023_ois.csv`, `data/index_manifest.csv`, and `results/tables/`).
 
-## 1. RBI Policy Calendar and Expectation Audit
-- **Total audited announcements**: 67 (63 MPC era from 2016-10-04 to 2026-12-04; 4 pre-MPC supplementary events in 2016).
-- **MPC calendar completeness**: All 123 calendar months from 2016-10 to 2026-12 were checked against RBI Press Release archives; zero omitted MPC repo-rate resolutions exist.
-- **MPC audit status breakdown (economist survey expectations)**:
+## 1. Verified Facts and Quantitative Results
+- **Calendar Completeness**: All 123 calendar months from October 2016 to December 2026 were checked against RBI Press Release archives (`67` total rows: `63` MPC announcements from `2016-10-04` to `2026-12-04`, plus `4` pre-MPC supplementary events in 2016).
+- **MPC Poll Classification Breakdown**:
   - `verified_pre_median`: **40** events (**14** nonzero surprises)
   - `verified_pre_other`: **10** events (**0** nonzero surprises)
   - `retrospective_only`: **9** events (**0** nonzero surprises)
   - `unverified`: **2** events (**1** nonzero surprises)
   - `missing`: **2** events (**0** nonzero surprises)
-- **Strict primary sample (`strict_pre_median_mpc`)**: **40** events (**14** surprises: **8** tightening, **6** easing; **26** expected decisions consisting of **19** holds and **7** expected rate changes). Multi-day `[0,+1]` (two sessions) and `[0,+5]` (six sessions) windows use **39** events (**13** surprises) because `2026-12-04` post-meeting sessions are cut off at the price-data end date (`2026-12-04`).
-- **Broader verified pre-announcement sample (`all_verified_pre_mpc`)**: **50** events (**14** surprises).
-- **Broad documented MPC sample (`broad_documented_mpc`)**: **61** events (**15** surprises, adding unverified emergency cut 2020-03-27).
-- **Alternative economist forecast audit (`data/rbi_alternative_expectations.csv`)**: **3** entries checked against the rule of using the latest credible pre-announcement poll median (`2022-06-08` keeps the June 6 Moneycontrol poll `4.80%` over the May 16 Reuters poll `4.75%`; `2022-08-05` keeps the Reuters poll median `5.25%` over its `5.40%` mode; `2024-12-06` keeps the November 28 Reuters poll `6.50%` over the October 30 Reuters poll `6.25%`).
-- **Separate market-implied OIS datasets (ex-post 2-month MIBOR-OIS excess return = pre-meeting fixed rate minus realized compounded overnight MIBOR; `surprise = -excess_return`, never pooled with economist surveys)**: RBI Annual Report 2022–23 Box III.2 covers **19** MPC announcements (`2020-03-27` to `2023-02-08`, `16` nonzero values); RBI Bulletin Nov 2023 (`Id=22190`) covers **41** announcements (`2016-08-09` to `2023-02-08`), comprising **40** MPC announcements (**37** scheduled, **36** nonzero excess-return entries including **11** tightening and **25** easing values) and matching all **19** overlapping Box III.2 rows identically. Whereas 31 MPC announcements have minor excess returns (`1–12 bps`), the RBI Bulletin identifies only **5 major market surprises** (`|excess return| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, and `2022-09-30`).
-- **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **28** entries.
-- **Day 0 alignment & overlaps**: `n_shifted_day0_events = 0`, `overlapping_window_events = 0`, `est_window_short_events = 0`.
-
-## 2. Index Data Integrity and Cross-Source Verification
-- Official NSE EOD series downloaded from `niftyindices.com` (`18` series: 9 indices x PRI and TRI, spanning `2015-07-01` to `2026-12-04`, exact `2832` trading days each, `0` missing dates relative to Nifty 50; verified against preserved original SHA-256 checksums in `data/index_manifest.json` and `data/index_manifest.csv`).
-- Cross-check against Yahoo Finance (`yfinance`) confirms `corr = 1.0` on overlapping dates while documenting `14-30` missing trading sessions per index in Yahoo Finance:
+- **Strict Poll Recheck (`40` Baseline vs. `37` Verified Median/Majority)**: Within the **40** pre-decision baseline meetings (**14** surprises: **8** tightening, **6** easing; **26** expected: **19** holds, **7** expected changes), **37** establish explicit medians (`4`) or strict `>50%` majority/unanimous counts (`33`), while **3 Moneycontrol consensus entries** (`2022-06-08`, `2023-10-06`, `2024-10-09`) lack accessible count breakdowns in preserved text and are excluded in the `n = 37` strict sensitivity check (`Nifty 50` Day 0 slope `+0.21 pp, p = 0.518`; `Bank +0.01 pp, p = 0.970`).
+- **Multi-Day Windows & Cutoff**: `2026-12-04` post-meeting sessions are cut off at `2026-12-04`, giving **39** events (**13** surprises) for `[0,+1]`, `[0,+5]`, `Day +1`, and `[+1,+5]`.
+- **Alternative Economist Forecasts (`data/rbi_alternative_expectations.csv`)**: **3** competing entries checked under the latest pre-announcement poll rule (`2022-06-08`, `2022-08-05`, `2024-12-06`).
+- **Retrospective 2-Month Market OIS Proxies (Never Pooled with Surveys)**: In a 2-month MIBOR-OIS contract, excess return equals the pre-meeting fixed rate minus realized compounded overnight MIBOR (`surprise = -excess_return`), which reflects two post-meeting months of overnight rates. Box III.2 covers **19** MPC announcements (`16` nonzero), and RBI Bulletin Nov 2023 (`Id=22190`) covers **41** announcements (**40** MPC, **37** scheduled, **36** nonzero entries: **11** tightening, **25** easing), matching all 19 Box III.2 rows identically. Thirty-one ordinary MPC entries show `1–12 bps` drift, whereas the Bulletin identifies **5 major market surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`).
+- **Exclusions Logged**: **28** entries; `n_shifted_day0_events = 0`, `overlapping_window_events = 0`, `est_window_short_events = 0`.
+- **NSE Data Integrity**: Direct `niftyindices.com` EOD closes (`18` series across `9` indices, `2015-07-01` to `2026-12-04`, `2832` rows each, `0` date gaps vs. Nifty 50) verified against preserved original SHA-256 checksums without overwriting manifests. Yahoo Finance omits `14–30` trading days per index:
 
 | Index Slug | YF Ticker | NI Rows | YF Rows | Missing in YF | Max % Close Diff | Corr |
 |---|---:|---:|---:|---:|---:|---:|
@@ -35,36 +29,51 @@ Generated programmatically from verified repository artifacts (`data/audited_eve
 | `nifty_metal` | `^CNXMETAL` | 2832 | 2803 | 29 | 0.051995% | 1.0000 |
 | `nifty_psu_bank` | `^CNXPSUBANK` | 2832 | 2803 | 29 | 0.200261% | 1.0000 |
 
-## 3. Primary Strict MPC Findings (`n = 40` at Day 0; `SEED = 20261207`, `10,000` draws)
-### 3A. Announcement-Day Absolute Return Magnitudes (`|ret_0|`, Economist Survey Sample)
-| Index | Unexpected Mean (n=14) | Expected Mean (n=26) | Non-Event Mean (n=1975) | Diff (U-E) (pp) | BCa 95% CI (pp) | Perm p | Holm p (7 Core Sectors) |
+### 1A. Annual Coverage and Selection-Bias Check (`63` MPC vs. `40` Included vs. `23` Excluded)
+- **Verified Nifty 50 Day 0 Comparison**: Average `|R_0|` is **0.715%** for the `40` included meetings (median `0.569%`, SD `0.777%`) versus **0.649%** for the `23` excluded meetings (median `0.456%`, SD `0.545%`; Welch `p = 0.696`). This refutes any blanket claim that exclusions create a calmer Day 0 Nifty 50 sample: `20` scheduled exclusions averaged `0.585%`, offsetting `3` unscheduled exclusions (`1.082%` Day 0, `4.978%` `[0,+5]`). Prior 20-day volatility (`1.071%` vs. `0.891%`, `p = 0.383`), Bank Day 0 `|R_0|` (`1.126%` vs. `0.868%`, `p = 0.309`), and Nifty 50 `[0,+5]` `|R|` (`1.818%` vs. `1.525%`) were higher among excluded events.
+
+| Year | Total MPC | Included (`n=40`) | Excluded (`n=23`) | Coverage | Incl. Surprises | Incl. Rate Chg | Excl. Rate Chg | Excl. Unsched. |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2016 | 2 | 2 | 0 | 100.0% | 2 | 1 | 0 | 0 |
+| 2017 | 6 | 4 | 2 | 66.7% | 1 | 0 | 1 | 0 |
+| 2018 | 6 | 3 | 3 | 50.0% | 2 | 1 | 1 | 0 |
+| 2019 | 6 | 4 | 2 | 66.7% | 3 | 3 | 2 | 0 |
+| 2020 | 6 | 1 | 5 | 16.7% | 1 | 0 | 2 | 2 |
+| 2021 | 6 | 3 | 3 | 50.0% | 0 | 0 | 0 | 0 |
+| 2022 | 7 | 3 | 4 | 42.9% | 2 | 3 | 2 | 1 |
+| 2023 | 6 | 3 | 3 | 50.0% | 1 | 1 | 0 | 0 |
+| 2024 | 6 | 6 | 0 | 100.0% | 0 | 0 | 0 | 0 |
+| 2025 | 6 | 5 | 1 | 83.3% | 1 | 4 | 0 | 0 |
+| 2026 | 6 | 6 | 0 | 100.0% | 1 | 2 | 0 | 0 |
+
+### 1B. Day 0 Absolute Return Magnitudes (`n = 40`, Efron Eq. 15.36 BCa CI, Welch *t*-Test)
+| Index | Unexpected Mean (n=14) | Expected Mean (n=26) | Non-Event Mean (n=1975) | Diff (U-E) (pp) | BCa 95% CI (pp) | Perm p | Welch p | Holm p |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Nifty 50 | 0.59% | 0.78% | 0.66% | -0.19 pp | [-0.61, +0.33] | 0.494 | 0.452 | - |
+| Nifty Bank | 0.71% | 0.95% | 0.87% | -0.24 pp | [-0.92, +0.18] | 0.518 | 0.376 | 1.000 |
+| Nifty IT | 0.81% | 1.05% | 0.93% | -0.24 pp | [-0.65, +0.16] | 0.327 | 0.264 | 1.000 |
+| Nifty Auto | 1.08% | 1.07% | 0.94% | +0.02 pp | [-0.76, +0.60] | 0.971 | 0.959 | 1.000 |
+| Nifty Pharma | 0.81% | 0.83% | 0.85% | -0.02 pp | [-0.38, +0.40] | 0.935 | 0.933 | 1.000 |
+| Nifty Realty | 1.37% | 1.40% | 1.33% | -0.03 pp | [-0.86, +0.82] | 0.951 | 0.947 | 1.000 |
+| Nifty FMCG | 0.74% | 0.79% | 0.70% | -0.04 pp | [-0.39, +0.44] | 0.845 | 0.841 | 1.000 |
+| Nifty Metal | 1.22% | 1.32% | 1.25% | -0.10 pp | [-0.71, +0.58] | 0.763 | 0.769 | 1.000 |
+| Nifty PSU Bank | 1.46% | 1.51% | 1.42% | -0.04 pp | [-0.86, +0.77] | 0.923 | 0.921 | - |
+
+### 1C. Signed Surprise Regressions (`ret_0`, HC3 SEs) and Prior 20-Day Volatility Control
+| Index | Slope / +25 bps (pp) | HC3 SE (pp) | 95% HC3 CI (pp) | HC3 p | Holm p | Vol-Ctrl Slope (p) | R² |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Nifty 50 | 0.59% | 0.78% | 0.66% | -0.19 pp | [-0.61, +0.33] | 0.494 | - |
-| Nifty Bank | 0.71% | 0.95% | 0.87% | -0.24 pp | [-0.92, +0.18] | 0.518 | 1.000 |
-| Nifty IT | 0.81% | 1.05% | 0.93% | -0.24 pp | [-0.65, +0.16] | 0.327 | 1.000 |
-| Nifty Auto | 1.08% | 1.07% | 0.94% | +0.02 pp | [-0.76, +0.61] | 0.971 | 1.000 |
-| Nifty Pharma | 0.81% | 0.83% | 0.85% | -0.02 pp | [-0.38, +0.40] | 0.935 | 1.000 |
-| Nifty Realty | 1.37% | 1.40% | 1.33% | -0.03 pp | [-0.85, +0.83] | 0.951 | 1.000 |
-| Nifty FMCG | 0.74% | 0.79% | 0.70% | -0.04 pp | [-0.39, +0.45] | 0.845 | 1.000 |
-| Nifty Metal | 1.22% | 1.32% | 1.25% | -0.10 pp | [-0.71, +0.58] | 0.763 | 1.000 |
-| Nifty PSU Bank | 1.46% | 1.51% | 1.42% | -0.04 pp | [-0.85, +0.78] | 0.923 | - |
+| Nifty 50 | +0.19 pp | 0.32 pp | [-0.44, +0.82] | 0.555 | - | +0.18 pp (0.589) | 0.0097 |
+| Nifty Bank | -0.00 pp | 0.30 pp | [-0.59, +0.59] | 0.999 | 1.000 | -0.01 pp (0.968) | 0.0000 |
+| Nifty IT | +0.31 pp | 0.27 pp | [-0.23, +0.84] | 0.259 | 1.000 | +0.30 pp (0.275) | 0.0204 |
+| Nifty Auto | -0.03 pp | 0.47 pp | [-0.95, +0.89] | 0.950 | 1.000 | -0.05 pp (0.927) | 0.0001 |
+| Nifty Pharma | -0.30 pp | 0.34 pp | [-0.96, +0.35] | 0.363 | 1.000 | -0.30 pp (0.370) | 0.0270 |
+| Nifty Realty | -0.19 pp | 0.62 pp | [-1.40, +1.03] | 0.763 | 1.000 | -0.20 pp (0.751) | 0.0031 |
+| Nifty FMCG | +0.35 pp | 0.32 pp | [-0.29, +0.98] | 0.286 | 1.000 | +0.34 pp (0.308) | 0.0350 |
+| Nifty Metal | +0.17 pp | 0.54 pp | [-0.89, +1.23] | 0.754 | 1.000 | +0.16 pp (0.768) | 0.0034 |
+| Nifty PSU Bank | +0.31 pp | 0.63 pp | [-0.93, +1.55] | 0.628 | - | +0.30 pp (0.647) | 0.0071 |
 
-### 3B. Signed Surprise Regressions (`ret_0` on Economist Survey `surprise_bps`, HC3 SEs)
-| Index | Slope / +25 bps (pp) | HC3 SE (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core Sectors) | R² |
-|---|---:|---:|---:|---:|---:|---:|
-| Nifty 50 | +0.19 pp | 0.32 pp | [-0.44, +0.82] | 0.555 | - | 0.0097 |
-| Nifty Bank | -0.00 pp | 0.30 pp | [-0.59, +0.59] | 0.999 | 1.000 | 0.0000 |
-| Nifty IT | +0.31 pp | 0.27 pp | [-0.23, +0.84] | 0.259 | 1.000 | 0.0204 |
-| Nifty Auto | -0.03 pp | 0.47 pp | [-0.95, +0.89] | 0.950 | 1.000 | 0.0001 |
-| Nifty Pharma | -0.30 pp | 0.34 pp | [-0.96, +0.35] | 0.363 | 1.000 | 0.0270 |
-| Nifty Realty | -0.19 pp | 0.62 pp | [-1.40, +1.03] | 0.763 | 1.000 | 0.0031 |
-| Nifty FMCG | +0.35 pp | 0.32 pp | [-0.29, +0.98] | 0.286 | 1.000 | 0.0350 |
-| Nifty Metal | +0.17 pp | 0.54 pp | [-0.89, +1.23] | 0.754 | 1.000 | 0.0034 |
-| Nifty PSU Bank | +0.31 pp | 0.63 pp | [-0.93, +1.55] | 0.628 | - | 0.0071 |
-
-### 3C. Market-Implied RBI OIS Sensitivity (Box III.2 vs. Extended Bulletin Nov 2023)
-_Note: `Nonzero OIS` counts all announcements with non-zero 2-month excess returns (including `1–12 bps` money-market drift), whereas the original RBI Bulletin identifies **5 major surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`)._
-| OIS Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |
+### 1D. Retrospective 2-Month Market OIS Proxy Sensitivity (Box III.2 vs. Bulletin Nov 2023)
+| OIS Proxy Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p | R² |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Box III.2 OIS All (`2020-03` to `2023-02`) | Nifty 50 | 19 | 16 | -0.72 pp | [-3.19, +1.74] | 0.564 | - | 0.1720 |
 | Box III.2 OIS All (`2020-03` to `2023-02`) | Nifty Bank | 19 | 16 | -1.26 pp | [-3.07, +0.54] | 0.170 | 1.000 | 0.2056 |
@@ -74,5 +83,23 @@ _Note: `Nonzero OIS` counts all announcements with non-zero 2-month excess retur
 | Bulletin Nov 2023 OIS MPC (`2016-10` to `2023-02`) | Nifty Bank | 40 | 36 | -1.24 pp | [-2.37, -0.11] | 0.031 | 0.219 | 0.1327 |
 | Bulletin Nov 2023 OIS Scheduled Only | Nifty 50 | 37 | 34 | +0.40 pp | [-1.24, +2.03] | 0.634 | - | 0.0139 |
 | Bulletin Nov 2023 OIS Scheduled Only | Nifty Bank | 37 | 34 | -0.63 pp | [-3.11, +1.84] | 0.617 | 1.000 | 0.0187 |
-| Bulletin Nov 2023 OIS MPC (May 4, 2022 -> May 5) | Nifty 50 | 40 | 36 | +0.12 pp | [-0.60, +0.84] | 0.745 | - | 0.0030 |
-| Bulletin Nov 2023 OIS MPC (May 4, 2022 -> May 5) | Nifty Bank | 40 | 36 | -0.60 pp | [-1.89, +0.70] | 0.369 | 1.000 | 0.0336 |
+| Bulletin Nov 2023 OIS MPC (May 4 -> May 5) | Nifty 50 | 40 | 36 | +0.12 pp | [-0.60, +0.84] | 0.745 | - | 0.0030 |
+| Bulletin Nov 2023 OIS MPC (May 4 -> May 5) | Nifty Bank | 40 | 36 | -0.60 pp | [-1.89, +0.70] | 0.369 | 1.000 | 0.0336 |
+
+## 2. Deviations from Initial Methodology (`METHODOLOGY.md`)
+1. **Poll majority equivalence & 3 unquantified Moneycontrol rows**: `33` baseline polls report strict `>50%` majority/unanimous counts pinning down the median without printing the literal word `median`, while `3` Moneycontrol baseline entries (`2022-06-08`, `2023-10-06`, `2024-10-09`) do not establish an explicit count or median in preserved text and are separated via the `n = 37` sensitivity check.
+2. **Extended OIS proxy sample**: Added RBI Bulletin Nov 2023 (`n = 40` MPC / `41` total) alongside Box III.2 (`n = 19`), labeled explicitly as retrospective 2-month proxies.
+3. **Post-review econometric additions**: Fixed two-sample BCa jackknife weighting (Efron Eq. 15.36) to align with `scipy.stats.bootstrap`, and added Welch's *t*-test, prior 20-day volatility control, and strictly post-Day-0 `[+1,+5]` decomposition.
+4. **PDF/Cutoff adaptations**: Verified the final `7` post-Dec-2025 RBI announcements via HTML press release pages due to `rbidocs` anti-bot challenges; excluded `2026-12-04` from multi-day post-event windows (`n = 39`).
+
+## 3. Remaining Limitations
+- **Low power**: Only `14` scheduled baseline surprises (`13` strictly verified median/majority), yielding `±0.4` to `±1.4 pp` confidence intervals; null findings do not prove zero true effects.
+- **Uneven temporal coverage & omitted unscheduled shocks**: Coverage is `1/6` in `2020` and omits all `3` unscheduled meetings from survey analyses.
+- **Daily closes & omitted path/communication shocks**: Daily close-to-close returns bundle non-policy intraday news and do not separate target-rate surprises from forward-guidance/path cues emphasized by Lakdawala & Sengupta (2025) and Gupta et al. (2024).
+- **Retrospective OIS contamination**: Two-month MIBOR-OIS excess returns incorporate two months of realized post-announcement overnight rates and macro news.
+
+## 4. Unresolved Issues & Required Author Checks Before External Submission
+- **Blocked Moneycontrol & NDTV Profit URLs (`HTTP 403`)**: Six baseline Moneycontrol/NDTV URLs return `HTTP 403` to automated `urllib` fetches (`2016-10-04`, `2022-06-08`, `2022-09-30`, `2023-10-06`, `2024-02-08`, `2024-10-09`, `2026-12-04`), leaving the `3` Moneycontrol consensus polls (`2022-06-08`, `2023-10-06`, `2024-10-09`) without verified respondent distributions in automated checks.
+- **SSL chain errors on `indiatoday.in`**: Three accessible articles (`2019-06-06`, `2019-08-07`, `2024-06-07`) threw local CA certificate verification errors in plain Python `urllib`.
+- **Anti-bot challenge on 7 `rbidocs` PDFs**: Automated downloads of the December 2025–December 2026 policy PDFs were blocked by an anti-bot challenge; HTML press release pages confirmed the decisions.
+- **Independent human verification required**: Automated tests confirm internal numerical parity and accessible link quotes, but a line-by-line human review by the author of raw sources, code, and claims remains required before formal submission.
