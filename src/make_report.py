@@ -41,7 +41,7 @@ def generate_audit_report() -> Path:
         cnt = status_counts.get(st, 0)
         surp_cnt = int(((mpc["audit_status"] == st) & (mpc["is_surprise_nonzero"] == "true")).sum())
         lines.append(f"  - `{st}`: **{cnt}** events (**{surp_cnt}** nonzero surprises)")
-    lines.append(f"- **Strict primary sample (`strict_pre_median_mpc`)**: **{summary['audit']['strict_pre_median_mpc']}** events (**{summary['audit']['strict_surprises']}** surprises: 7 tightening, 7 easing; 26 expected holds). Cumulative `[0,+1]` and `[0,+5]` windows use **39** events (13 surprises) because `2026-12-04` is right-censored at data end (`2026-12-04`).")
+    lines.append(f"- **Strict primary sample (`strict_pre_median_mpc`)**: **{summary['audit']['strict_pre_median_mpc']}** events (**{summary['audit']['strict_surprises']}** surprises: 7 tightening, 7 easing; 26 expected decisions consisting of 19 holds and 7 expected rate changes). Cumulative `[0,+1]` and `[0,+5]` windows use **39** events (13 surprises) because `2026-12-04` is right-censored at data end (`2026-12-04`).")
     lines.append(f"- **Broader verified pre-announcement sample (`all_verified_pre_mpc`)**: **{summary['audit']['all_verified_pre_mpc']}** events (14 surprises).")
     lines.append(f"- **Broad documented MPC sample (`broad_documented_mpc`)**: **{summary['audit']['broad_documented_mpc']}** events (15 surprises, adding unverified emergency cut `2020-03-27`).")
     lines.append(f"- **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **{len(excl)}** entries.")
@@ -62,7 +62,7 @@ def generate_audit_report() -> Path:
     lines.append("")
     lines.append("## 3. Primary Strict MPC Findings (`n = 40` at Day 0; `SEED = 20261207`, `10,000` draws)")
     lines.append("### 3A. Announcement-Day Absolute Return Magnitudes (`|ret_0|`)")
-    lines.append("| Index | Surprise Mean (n=14) | Hold Mean (n=26) | Non-Event Mean (n=1975) | Diff (S-H) | BCa 95% CI | Perm p | Holm p (7 Core Sectors) |")
+    lines.append("| Index | Unexpected Mean (n=14) | Expected Mean (n=26) | Non-Event Mean (n=1975) | Diff (U-E) | BCa 95% CI | Perm p | Holm p (7 Core Sectors) |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
     d0_abs = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_0")].merge(
         non_ev[["slug", "mean_abs_ret"]], on="slug"

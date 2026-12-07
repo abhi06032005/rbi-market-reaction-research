@@ -11,7 +11,7 @@ Generated programmatically from verified repository artifacts (`data/audited_eve
   - `retrospective_only`: **9** events (**0** nonzero surprises)
   - `unverified`: **2** events (**1** nonzero surprises)
   - `missing`: **2** events (**0** nonzero surprises)
-- **Strict primary sample (`strict_pre_median_mpc`)**: **40** events (**14** surprises: 7 tightening, 7 easing; 26 expected holds). Cumulative `[0,+1]` and `[0,+5]` windows use **39** events (13 surprises) because `2026-12-04` is right-censored at data end (`2026-12-04`).
+- **Strict primary sample (`strict_pre_median_mpc`)**: **40** events (**14** surprises: 7 tightening, 7 easing; 26 expected decisions consisting of 19 holds and 7 expected rate changes). Cumulative `[0,+1]` and `[0,+5]` windows use **39** events (13 surprises) because `2026-12-04` is right-censored at data end (`2026-12-04`).
 - **Broader verified pre-announcement sample (`all_verified_pre_mpc`)**: **50** events (14 surprises).
 - **Broad documented MPC sample (`broad_documented_mpc`)**: **61** events (15 surprises, adding unverified emergency cut `2020-03-27`).
 - **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **28** entries.
@@ -35,7 +35,7 @@ Generated programmatically from verified repository artifacts (`data/audited_eve
 
 ## 3. Primary Strict MPC Findings (`n = 40` at Day 0; `SEED = 20261207`, `10,000` draws)
 ### 3A. Announcement-Day Absolute Return Magnitudes (`|ret_0|`)
-| Index | Surprise Mean (n=14) | Hold Mean (n=26) | Non-Event Mean (n=1975) | Diff (S-H) | BCa 95% CI | Perm p | Holm p (7 Core Sectors) |
+| Index | Unexpected Mean (n=14) | Expected Mean (n=26) | Non-Event Mean (n=1975) | Diff (U-E) | BCa 95% CI | Perm p | Holm p (7 Core Sectors) |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Nifty 50 | 0.59% | 0.78% | 0.66% | -0.19% | [-0.61, +0.33] | 0.494 | - |
 | Nifty Bank | 0.71% | 0.95% | 0.87% | -0.24% | [-0.92, +0.18] | 0.518 | 1.000 |

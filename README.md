@@ -1,66 +1,66 @@
-# Beyond Rate Cuts: How Monetary Policy Surprises Affect Indian Equity Markets (2016–2026)
+# How Do Unexpected RBI Interest Rate Decisions Affect Indian Sector Stocks? (2016–2026)
 
-A reproducible event study examining how unexpected Reserve Bank of India (RBI) policy repo-rate decisions affect Nifty 50 and eight official NSE sector indices across India's first Monetary Policy Committee (MPC) decade (October 2016 – December 2026, with February–August 2016 pre-MPC statements documented separately as supplementary context).
+This repository studies how Indian stock indices react around Reserve Bank of India (RBI) Monetary Policy Committee (MPC) repo-rate decisions from October 2016 through December 2026 (with February–August 2016 pre-MPC meetings kept separately as context).
 
-Start with `AGENTS.md`, `RESEARCH_PLAN.md`, `METHODOLOGY.md`, and `SOURCES.md`. The two original CSVs in `data/` (`rbi_rate_expectations_2016_2026.csv` and `rbi_alternative_expectations.csv`) are preserved unmodified as supplied inputs.
+Start with `AGENTS.md`, `RESEARCH_PLAN.md`, `METHODOLOGY.md`, and `SOURCES.md`. The two original CSVs (`data/rbi_rate_expectations_2016_2026.csv` and `data/rbi_alternative_expectations.csv`) are preserved unmodified.
 
-## Key Summary
+## Summary of Findings & Files
 
-- **Audited Events (`data/audited_events.csv`, `data/event_source_audit.csv`, `data/exclusions.csv`):** All 67 policy announcements verified against official RBI Press Releases (`BS_PressReleaseDisplay.aspx`) and PDF documents, plus pre-announcement Reuters/Moneycontrol economist polls and RBI Annual Report 2022–23 Box III.2 OIS figures. Strict pre-poll median MPC sample: `n = 40` (`14` nonzero surprises, `26` expected decisions); broader verified pre-announcement MPC sample: `n = 50`; broad documented MPC sample: `n = 61`; separate RBI OIS sample: `n = 19`.
-- **Official NSE Market Data (`src/download_indices.py`, `data/index_manifest.csv`):** Daily Price Return (`PRI`) and Total Return (`TRI`) histories retrieved directly from `niftyindices.com` for Nifty 50, seven core sector indices (Bank, IT, Auto, Pharma, Realty, FMCG, Metal), and supplementary PSU Bank (`2015-07-01` to `2026-12-04`, exact `2,832` trading sessions each). Per `niftyindices.com` Terms of Use prohibiting redistribution of raw index data without permission, `data/raw_indices/` is excluded via `.gitignore`; `src/download_indices.py` regenerates all 18 CSVs locally and checks their exact SHA-256 checksums against `data/index_manifest.json`.
-- **Headline Finding (Verified Null):** In the strict pre-poll median MPC sample (`n = 40`), scheduled repo-rate surprises do not trigger larger announcement-day absolute moves (`Nifty 50` mean `|ret_0|` = `0.59%` on surprises vs. `0.78%` on expected decisions, permutation `p = 0.494`) or systematic directional slopes (`Nifty 50` = `+0.19%` per `+25 bps`, HC3 `p = 0.555`; all Holm-Bonferroni adjusted sector `p = 1.000`). Only unscheduled shocks in the separate OIS series—most notably the May 4, 2022 off-cycle hike—align with sharper equity selloffs.
+- **Verified Events & Polls (`data/audited_events.csv`, `data/event_source_audit.csv`, `data/exclusions.csv`):** All 67 announcements were checked against official RBI press releases and PDFs, and expectation entries were checked against pre-announcement Reuters/Moneycontrol polls and RBI Box III.2 swap data. Our main sample includes `n = 40` MPC announcements with verified pre-meeting poll medians (`14` unexpected decisions and `26` expected decisions—19 holds and 7 expected rate changes). Broader sensitivity samples cover `n = 50` and `n = 61` meetings, alongside a separate `n = 19` RBI Overnight Indexed Swap (OIS) dataset.
+- **NSE Stock Data (`src/download_indices.py`, `data/index_manifest.csv`):** Daily closing Price Return (`PRI`) and Total Return (`TRI`) data were fetched from `niftyindices.com` (`2015-07-01` to `2026-12-04`, `2,832` sessions each) for Nifty 50 and eight NSE sector indices (`Bank`, `IT`, `Auto`, `Pharma`, `Realty`, `FMCG`, `Metal`, `PSU Bank`). Because `niftyindices.com` prohibits redistributing raw CSVs without permission, `data/raw_indices/` is ignored by Git; `src/download_indices.py` fetches those files and checks SHA-256 digests against `data/index_manifest.json`. `data/yfinance_crosscheck.csv` documents `14`–`30` omitted trading days per index in Yahoo Finance.
+- **Main Result:** In the main 40-meeting sample, Nifty 50 moved by `0.59%` on average on unexpected decision days (`n = 14`) versus `0.78%` on expected decision days (`n = 26`, permutation `p = 0.494`). Linear slopes against surprise size are small and statistically imprecise across all indices (`Nifty 50` = `+0.19%` per `+25 bps`, HC3 `p = 0.555`; all 7-sector Holm-adjusted `p = 1.000`). Only unscheduled decisions in the separate RBI OIS sample—notably the May 4, 2022 off-cycle hike—showed sharper market losses. Because we only have 14 unexpected scheduled decisions and daily close data, small or moderate true market effects cannot be ruled out.
 
-## Repository Structure
+## Folder Layout
 
 ```text
 data/
-  rbi_rate_expectations_2016_2026.csv   # Supplied immutable baseline inputs
-  rbi_alternative_expectations.csv      # Supplied immutable alternative forecasts
-  audited_events.csv                    # Verified event dataset and sample flags
-  event_source_audit.csv                # Full RBI URL, timestamp, sample size & quote audit
-  exclusions.csv                        # Explicit exclusion and censoring audit log
-  index_manifest.csv / .json            # Official NSE metadata & SHA-256 verification hashes
-  yfinance_crosscheck.csv               # Official NSE vs. Yahoo Finance parity check
+  rbi_rate_expectations_2016_2026.csv   # Supplied immutable inputs
+  rbi_alternative_expectations.csv      # Supplied immutable alternative polls
+  audited_events.csv                    # Verified event data & inclusion flags
+  event_source_audit.csv                # Source links, timestamps, counts & quotes
+  exclusions.csv                        # Reasons for excluding events from main sample
+  index_manifest.csv / .json            # NSE metadata & SHA-256 hashes
+  yfinance_crosscheck.csv               # Official NSE vs. Yahoo Finance comparison
 src/
-  download_indices.py                   # Official NSE PRI & TRI downloader + manifest generator
-  audit_integrity.py                    # Data invariant & SHA-256 integrity verifier
-  event_study.py                        # Day 0 IST alignment, returns, market model & overlaps
-  analysis.py                           # Bootstrap BCa/pct CIs, permutation, HC3 OLS & robustness
-  make_figures.py                       # Generates 6 publication figures (300 dpi)
-  make_report.py                        # Generates results/audit_report.md
-  build_pdf.py                          # Compiles paper/manuscript.md -> paper/manuscript.pdf
-  run_all.py                            # Single-command end-to-end replication runner
+  download_indices.py                   # NSE PRI/TRI downloader + manifest builder
+  audit_integrity.py                    # Data & SHA-256 verification script
+  event_study.py                        # Day 0 trading calendar alignment & return math
+  analysis.py                           # Bootstrap CIs, permutation tests & regressions
+  make_figures.py                       # Generates 6 PNG figures (300 dpi)
+  make_report.py                        # Writes results/audit_report.md
+  build_pdf.py                          # Builds paper/manuscript.pdf
+  run_all.py                            # Single-command runner for analysis & paper
 tests/
-  test_audit_integrity.py               # Audit schema, dates, missing-survey exclusions & SHA checks
-  test_event_study.py                   # Unit tests: bps math, alignment, missing values, overlaps
-  test_manuscript_consistency.py        # Verifies tables match paper/manuscript.md & PDF build
+  test_audit_integrity.py               # Verifies data audit, expected changes & quotes
+  test_event_study.py                   # Unit tests for return math, dates & overlaps
+  test_manuscript_consistency.py        # Verifies tables match paper & PDF build
 results/
-  tables/                               # CSV outputs across all specs & individual events
-  figures/                              # Six high-resolution PNG figures
-  audit_report.md                       # Programmatic technical audit summary
-  summary_metrics.json                  # Exact machine-readable run metadata
+  tables/                               # CSV summary & robustness outputs
+  figures/                              # Six PNG charts
+  audit_report.md                       # Programmatic data & test report
+  summary_metrics.json                  # Machine-readable run summary
 paper/
-  manuscript.md                         # Plain-English reproducible research preprint
-  references.bib                        # Verified BibTeX bibliography
-  manuscript.pdf                        # Compiled 15-page preprint PDF
+  manuscript.md                         # Plain-English manuscript + technical appendix
+  references.bib                        # Verified bibliography
+  manuscript.pdf                        # Compiled PDF
 ```
 
-## Reproducibility Instructions
+## How to Run
 
-Create a virtual environment using Python 3.13 (or compatible 3.11+) and install pinned dependencies from `requirements.txt`:
+Create a virtual environment and install pinned packages from `requirements.txt` (tested on Python 3.13):
 
 ```powershell
 uv venv .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
 
-Run the complete pipeline (automatically fetches official NSE data into `data/raw_indices/` if absent, verifies SHA-256 hashes, runs all statistical analyses with fixed seed `20261207`, regenerates all 6 figures, updates `results/audit_report.md`, and builds `paper/manuscript.pdf`):
+Run the pipeline (downloads official NSE CSVs to `data/raw_indices/` if missing, checks SHA-256 hashes, runs all statistical analyses with seed `20261207`, generates figures and `results/audit_report.md`, and builds `paper/manuscript.pdf`; upstream NSE portal availability permitting):
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.run_all
 ```
 
-To force a fresh re-download of NSE index CSVs from `niftyindices.com` (note: end date or upstream historical revisions may update SHA-256 digests on future dates):
+Run `--download` to re-fetch fresh data from `niftyindices.com`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.run_all --download

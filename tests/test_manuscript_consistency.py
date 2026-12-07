@@ -57,3 +57,5 @@ def test_manuscript_matches_table_headline_metrics() -> None:
 
     assert f"{ois_bnk['beta_per_25bps']:+.2f}%" in ms
     assert f"{ois_bnk['p_value_hc3']:.3f}" in ms
+    assert "expected holds" not in ms.lower()
+    assert "19 holds and 7 expected rate changes" in ms or "19 rate holds** and **7 expected rate cuts or hikes" in ms

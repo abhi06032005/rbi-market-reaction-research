@@ -219,8 +219,8 @@ def make_fig3_abs_returns(ret_pri: pd.DataFrame, abs_sum: pd.DataFrame, non_even
             zorder=4,
         )
 
-    ax.bar(x - w, d0["mean_abs_surprise"], width=w, color="#c0392b", alpha=0.72, edgecolor="#333333", lw=0.6, label="Strict Surprise (n=14, Mean)")
-    ax.bar(x, d0["mean_abs_hold"], width=w, color="#2980b9", alpha=0.72, edgecolor="#333333", lw=0.6, label="Zero-Surprise Hold (n=26, Mean)")
+    ax.bar(x - w, d0["mean_abs_surprise"], width=w, color="#c0392b", alpha=0.72, edgecolor="#333333", lw=0.6, label="Unexpected Decision (n=14, Mean)")
+    ax.bar(x, d0["mean_abs_hold"], width=w, color="#2980b9", alpha=0.72, edgecolor="#333333", lw=0.6, label="Expected Decision (n=26, Mean)")
     ax.bar(x + w, ne["mean_abs_ret"], width=w, color="#95a5a6", alpha=0.80, edgecolor="#333333", lw=0.6, label=f"Non-Event Weekdays (n={int(ne['n_non_event_days'].iloc[0])}, Mean)")
 
     ax.set_xticks(x)
@@ -229,7 +229,7 @@ def make_fig3_abs_returns(ret_pri: pd.DataFrame, abs_sum: pd.DataFrame, non_even
     ax.set_ylim(0, 5.1)
     ax.grid(axis="y", alpha=0.25)
     ax.legend(loc="upper left", frameon=True, fontsize=8.5, ncol=3)
-    ax.set_title("Announcement-Day Absolute Return Magnitudes: Surprises vs Expected Decisions vs Non-Event Weekdays", loc="left")
+    ax.set_title("Day 0 Absolute Returns: Unexpected vs. Expected Decisions and Non-Event Days", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig3_abs_returns_vs_hold_and_nonevent.png")
@@ -412,7 +412,7 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
     groups = [
         ("Tightening Surprises (n=7 / 6)", strict_bnk[strict_bnk["surprise_bps"] > 0], "#c0392b", "-o"),
         ("Easing Surprises (n=7)", strict_bnk[strict_bnk["surprise_bps"] < 0], "#1e8449", "-s"),
-        ("Zero-Surprise Holds (n=26)", strict_bnk[strict_bnk["surprise_bps"] == 0], "#2980b9", "--^"),
+        ("Expected Decisions (n=26)", strict_bnk[strict_bnk["surprise_bps"] == 0], "#2980b9", "--^"),
     ]
     for label, gdf, col, fmt in groups:
         means, ses = [], []

@@ -72,7 +72,7 @@ def _draw_header_footer(canvas, doc) -> None:
     if page_num > 1:
         canvas.setFont("DJSans", 7.8)
         canvas.setFillColor(colors.HexColor("#555555"))
-        canvas.drawString(0.65 * inch, height - 0.45 * inch, "Repo-Rate Surprises and Indian Sectoral Equity Returns (2016–2026)")
+        canvas.drawString(0.65 * inch, height - 0.45 * inch, "How Do Unexpected RBI Rate Decisions Affect Indian Sector Stocks? (2016–2026)")
         canvas.drawRightString(width - 0.65 * inch, height - 0.45 * inch, "Research Preprint")
         canvas.setStrokeColor(colors.HexColor("#dddddd"))
         canvas.setLineWidth(0.5)
@@ -87,6 +87,7 @@ def _clean_math(expr: str) -> str:
     """Convert LaTeX math tokens into Unicode + ReportLab sub/sup tags."""
     s = html.escape(expr.strip())
     exact_repls = [
+        (r"\frac{\text{Surprise}_t}{25}", "Surprise<sub>t</sub> / 25"),
         (r"\text{Surprise}_t", "Surprise<sub>t</sub>"),
         (r"\text{Surprise}", "Surprise"),
         (r"r_t^{\text{actual}}", "r<sub>t</sub><sup>actual</sup>"),
@@ -95,7 +96,11 @@ def _clean_math(expr: str) -> str:
         (r"R_{\text{Nifty50}, [0,+k]}", "R<sub>Nifty50,[0,+k]</sub>"),
         (r"R_{\text{Nifty50}, 0}", "R<sub>Nifty50,0</sub>"),
         (r"\text{AR}_{i, 0}", "AR<sub>i,0</sub>"),
+        (r"p_{\text{Holm}, (j)}", "p<sub>Holm,(j)</sub>"),
         (r"p_{\text{Holm}}", "p<sub>Holm</sub>"),
+        (r"p_{(1)}", "p<sub>(1)</sub>"),
+        (r"p_{(7)}", "p<sub>(7)</sub>"),
+        (r"p_{(r)}", "p<sub>(r)</sub>"),
         (r"\hat{\gamma}_1^{\text{rel}}", "γ̂<sub>1</sub><sup>rel</sup>"),
         (r"\hat{\gamma}_1^{\text{mm}}", "γ̂<sub>1</sub><sup>mm</sup>"),
         (r"\hat{\gamma}_1", "γ̂<sub>1</sub>"),
@@ -104,13 +109,14 @@ def _clean_math(expr: str) -> str:
         (r"\gamma_0", "γ<sub>0</sub>"),
         (r"\gamma_1", "γ<sub>1</sub>"),
         (r"\varepsilon_{i,t}", "ε<sub>i,t</sub>"),
-        (r"\frac{P_{i, t_0-1}}{P_{i, t_0-2}}", "(P<sub>i,t0−1</sub> / P<sub>i,t0−2</sub>)"),
-        (r"\frac{P_{i, t_0+k}}{P_{i, t_0-1}}", "(P<sub>i,t0+k</sub> / P<sub>i,t0−1</sub>)"),
-        (r"\frac{Surprise<sub>t</sub>}{25}", "(Surprise<sub>t</sub> / 25)"),
+        (r"\frac{P_{i, t_0-1}}{P_{i, t_0-2}}", "P<sub>i,t0−1</sub> / P<sub>i,t0−2</sub>"),
+        (r"\frac{P_{i, t_0+k}}{P_{i, t_0-1}}", "P<sub>i,t0+k</sub> / P<sub>i,t0−1</sub>"),
         (r"R_{i, [0,+k]}^{\text{rel}}", "R<sub>i,[0,+k]</sub><sup>rel</sup>"),
         (r"R_{i, [0, +k]}^{\text{rel}}", "R<sub>i,[0,+k]</sub><sup>rel</sup>"),
+        (r"R_{i, 0}^{\text{rel}}", "R<sub>i,0</sub><sup>rel</sup>"),
         (r"R_{i, [0, +k]}", "R<sub>i,[0,+k]</sub>"),
         (r"R_{i, [0,+k]}", "R<sub>i,[0,+k]</sub>"),
+        (r"R_{i, 0}", "R<sub>i,0</sub>"),
         (r"R_{i, -1}", "R<sub>i,−1</sub>"),
         (r"|R_{[0,+1]}|", "|R<sub>[0,+1]</sub>|"),
         (r"|R_{[0,+5]}|", "|R<sub>[0,+5]</sub>|"),
@@ -121,6 +127,14 @@ def _clean_math(expr: str) -> str:
         (r"\text{ bps}", " bps"),
         (r"\text{ SE}", " SE"),
         (r"\text{for }", "for "),
+        (r"\left(", "("),
+        (r"\right)", ")"),
+        (r"\{", "@@LBRACE@@"),
+        (r"\}", "@@RBRACE@@"),
+        (r"\max_{r \le j}", "max<sub>r≤j</sub>"),
+        (r"\min", "min"),
+        (r"\dots", "…"),
+        (r"\le", "≤"),
         (r"\%", "%"),
         (r"\times", "×"),
         (r"\rightarrow", "→"),
@@ -129,16 +143,23 @@ def _clean_math(expr: str) -> str:
         (r"\in", "∈"),
         (r"\quad", "  "),
         (r"\qquad", "   "),
-        (r"\left(", "("),
-        (r"\right)", ")"),
-        (r"\{", "{"),
-        (r"\}", "}"),
     ]
     for k, v in exact_repls:
         s = s.replace(k, v)
     s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
     s = s.replace("{", "").replace("}", "")
+    s = s.replace("@@LBRACE@@", "{").replace("@@RBRACE@@", "}")
     return s
+
+
+def _split_md_row(line: str) -> list[str]:
+    """Split a Markdown table row on unescaped pipes and unescape \\|."""
+    inner = line.strip()
+    if inner.startswith("|"):
+        inner = inner[1:]
+    if inner.endswith("|") and not inner.endswith(r"\|"):
+        inner = inner[:-1]
+    return [c.strip().replace(r"\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
 
 
 def _inline_markup(text: str) -> str:
@@ -334,13 +355,13 @@ def build_pdf() -> Path:
             continue
 
         if ln.strip().startswith("|") and i + 1 < len(lines) and re.match(r"^\|[\s\-:|]+\|", lines[i + 1].strip()):
-            hdr_cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            align_cells = [c.strip() for c in lines[i + 1].strip().strip("|").split("|")]
+            hdr_cells = _split_md_row(ln)
+            align_cells = _split_md_row(lines[i + 1])
             is_right = [a.endswith(":") and not a.startswith(":") for a in align_cells]
             t_rows = [[Paragraph(_inline_markup(c), st_tbl_hdr) for c in hdr_cells]]
             j = i + 2
             while j < len(lines) and lines[j].strip().startswith("|"):
-                row_cells = [c.strip() for c in lines[j].strip().strip("|").split("|")]
+                row_cells = _split_md_row(lines[j])
                 t_rows.append(
                     [
                         Paragraph(
@@ -354,7 +375,7 @@ def build_pdf() -> Path:
 
             ncols = len(hdr_cells)
             raw_strs = [hdr_cells] + [
-                [c.strip() for c in lines[r].strip().strip("|").split("|")] for r in range(i + 2, j)
+                _split_md_row(lines[r]) for r in range(i + 2, j)
             ]
             # Measure actual widest single word / unbreakable token per column + balanced target widths
             min_token_w = []
@@ -407,12 +428,12 @@ def build_pdf() -> Path:
             i = j
             continue
 
-        if ln.startswith("**Date:**") or ln.startswith("**Repository") or ln.startswith("**Keywords:**"):
+        if ln.startswith("**Date:**") or ln.startswith("**Repository") or ln.startswith("**Code & Data:**") or ln.startswith("**Keywords:**"):
             story.append(Paragraph(_inline_markup(ln), st_meta))
             i += 1
             continue
 
-        if re.match(r"^\*(?:Table|Figure)\s+\d+", ln.strip()):
+        if re.match(r"^\*(?:Table|Figure)\s+[A-Z]?\d+", ln.strip()):
             story.append(Paragraph(_inline_markup(ln.strip()), st_cap))
             i += 1
             continue
@@ -447,8 +468,8 @@ def build_pdf() -> Path:
         rightMargin=0.65 * inch,
         topMargin=0.68 * inch,
         bottomMargin=0.65 * inch,
-        title="Repo-Rate Surprises and Indian Sectoral Equity Returns (2016-2026)",
-        author="Research Preprint",
+        title="How Do Unexpected RBI Interest Rate Decisions Affect Indian Sector Stocks? (2016-2026)",
+        author="Working Preprint",
     )
     doc.build(story, onFirstPage=_draw_header_footer, onLaterPages=_draw_header_footer)
     return MANUSCRIPT_PDF
