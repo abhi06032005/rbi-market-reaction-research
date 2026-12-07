@@ -1,11 +1,13 @@
-"""Data audit and manifest integrity tests."""
+"""Data audit, Bulletin OIS compatibility, alternative-poll, bibliography, and manifest integrity tests."""
 
 from __future__ import annotations
 
 import csv
-from pathlib import Path
+import re
 
 from src.audit_integrity import DATA_DIR, verify_audit_and_manifests
+
+PAPER_DIR = DATA_DIR.parent / "paper"
 
 
 def test_audit_invariants_and_manifest_pass() -> None:
@@ -14,6 +16,14 @@ def test_audit_invariants_and_manifest_pass() -> None:
     assert summary["mpc_events"] == 63
     assert summary["strict_pre_median_mpc"] == 40
     assert summary["strict_surprises"] == 14
+    assert summary["strict_tightening"] == 8
+    assert summary["strict_easing"] == 6
+    assert summary["strict_expected_holds"] == 19
+    assert summary["strict_expected_changes"] == 7
+    assert summary["box_iii2_ois_events"] == 19
+    assert summary["bulletin_ois_all_events"] == 41
+    assert summary["bulletin_ois_mpc_events"] == 40
+    assert summary["bulletin_ois_mpc_scheduled_events"] == 37
     assert summary["manifest_series"] == 18
 
 
@@ -29,6 +39,7 @@ def test_missing_unscheduled_excluded_from_survey_samples() -> None:
         assert r["all_verified_pre_mpc"] == "false"
         assert r["broad_documented_mpc"] == "false"
         assert r["rbi_ois_implied_surprise_bps"] != ""
+        assert r["rbi_bulletin_ois_implied_surprise_bps"] != ""
 
 
 def test_known_surprise_signs_and_alt_expectations() -> None:
@@ -55,6 +66,69 @@ def test_expected_decisions_include_rate_changes() -> None:
     assert len(holds) == 19
     assert len(changes) == 7
 
+    surprises = [r for r in rows if r["strict_pre_median_mpc"] == "true" and r["surprise_bps"] != "0"]
+    assert len(surprises) == 14
+    assert len([r for r in surprises if float(r["surprise_bps"]) > 0]) == 8
+    assert len([r for r in surprises if float(r["surprise_bps"]) < 0]) == 6
+
+
+def test_bulletin_ois_compatibility_and_overlap() -> None:
+    with (DATA_DIR / "rbi_bulletin_2023_ois.csv").open("r", encoding="utf-8") as f:
+        bul = list(csv.DictReader(f))
+    with (DATA_DIR / "audited_events.csv").open("r", encoding="utf-8") as f:
+        aud = {r["announcement_date"]: r for r in csv.DictReader(f)}
+
+    assert len(bul) == 41
+    mpc_bul = [r for r in bul if r["regime"] == "MPC"]
+    assert len(mpc_bul) == 40
+    assert len([r for r in mpc_bul if r["meeting_type"] == "scheduled"]) == 37
+    nonzero_mpc = [r for r in mpc_bul if int(r["bulletin_ois_implied_surprise_bps"]) != 0]
+    assert len(nonzero_mpc) == 36
+    assert len([r for r in nonzero_mpc if int(r["bulletin_ois_implied_surprise_bps"]) > 0]) == 11
+    assert len([r for r in nonzero_mpc if int(r["bulletin_ois_implied_surprise_bps"]) < 0]) == 25
+
+    overlap_count = 0
+    for row in bul:
+        d = row["announcement_date"]
+        er = int(float(row["bulletin_ois_excess_return_bps"]))
+        surp = int(float(row["bulletin_ois_implied_surprise_bps"]))
+        assert surp == -er
+        assert int(float(aud[d]["rbi_bulletin_ois_implied_surprise_bps"])) == surp
+        if row["overlaps_box_iii2_ar_2022_23"] == "true":
+            overlap_count += 1
+            assert int(float(aud[d]["rbi_ois_implied_surprise_bps"])) == surp
+    assert overlap_count == 19
+    assert int(float(aud["2016-08-09"]["rbi_bulletin_ois_implied_surprise_bps"])) == 9
+    assert int(float(aud["2022-05-04"]["rbi_bulletin_ois_implied_surprise_bps"])) == 40
+
+
+def test_alternative_expectations_follow_latest_poll_rule() -> None:
+    with (DATA_DIR / "rbi_alternative_expectations.csv").open("r", encoding="utf-8") as f:
+        alt = {r["announcement_date"]: r for r in csv.DictReader(f)}
+    with (DATA_DIR / "audited_events.csv").open("r", encoding="utf-8") as f:
+        aud = {r["announcement_date"]: r for r in csv.DictReader(f)}
+    with (DATA_DIR / "event_source_audit.csv").open("r", encoding="utf-8") as f:
+        src = {r["announcement_date"]: r for r in csv.DictReader(f)}
+
+    assert set(alt.keys()) == {"2022-06-08", "2022-08-05", "2024-12-06"}
+
+    # 2022-06-08: June 6 Moneycontrol (4.80%) supersedes May 16 Reuters (4.75%)
+    assert src["2022-06-08"]["poll_publication_datetime_ist"].startswith("2022-06-06")
+    assert float(aud["2022-06-08"]["expected_repo_pct"]) == 4.8
+    assert float(alt["2022-06-08"]["alternative_expected_repo_pct"]) == 4.75
+    assert "earlier than moneycontrol poll" in alt["2022-06-08"]["notes"].lower()
+
+    # 2022-08-05: median (5.25%) preferred over mode (5.40%) from the same Reuters poll
+    assert float(aud["2022-08-05"]["expected_repo_pct"]) == 5.25
+    assert float(alt["2022-08-05"]["alternative_expected_repo_pct"]) == 5.4
+    assert "median" in alt["2022-08-05"]["notes"].lower()
+
+    # 2024-12-06: Nov 28 poll (6.50%) supersedes Oct 30 poll (6.25%)
+    assert src["2024-12-06"]["poll_publication_datetime_ist"].startswith("2024-11-28")
+    assert float(aud["2024-12-06"]["expected_repo_pct"]) == 6.5
+    assert float(alt["2024-12-06"]["alternative_expected_repo_pct"]) == 6.25
+    assert "november poll supersedes it" in alt["2024-12-06"]["notes"].lower()
+
 
 def test_verified_pre_median_quotes_support_rate_and_poll() -> None:
     with (DATA_DIR / "event_source_audit.csv").open("r", encoding="utf-8") as f:
@@ -80,3 +154,20 @@ def test_verified_pre_median_quotes_support_rate_and_poll() -> None:
             for w in ("poll", "survey", "reuters", "moneycontrol", "economists", "analysts", "forecasters", "participants", "respondents")
         )
         assert has_rate and has_poll, f"{r['announcement_date']} quote missing rate or poll support: {q}"
+
+
+def test_references_bib_verified_dois_and_entries() -> None:
+    bib = (PAPER_DIR / "references.bib").read_text(encoding="utf-8")
+    assert "10.1016/j.iref.2016.08.004" not in bib
+    assert "10.1016/j.iref.2016.09.007" in bib
+    assert "john2023reading" in bib
+    assert "Id=22190" in bib
+    assert "Id=1374" in bib
+    assert "id=22443" in bib
+    assert "10.1111/j.1540-6261.2005.00760.x" in bib
+    assert "10.1016/S0304-3932(01)00055-1" in bib
+    assert "10.1016/0304-4076(85)90158-7" in bib
+    assert "10.1007/s41775-020-00078-2" in bib
+    # Sanity check balanced braces in bib entries
+    entries = re.findall(r"@\w+\{", bib)
+    assert len(entries) >= 12

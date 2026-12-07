@@ -26,4 +26,4 @@ announcement_date,regime,meeting_type,surprise_bps,audit_status,excluded_from,re
 2023-08-10,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_pre_preview); retained in broader sensitivity samples.
 2023-12-08,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (pre_mc_poll_no_count_printed); retained in broader sensitivity samples.
 2025-08-06,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (pre_reuters_poll_no_count_printed); retained in broader sensitivity samples.
-2026-12-04,MPC,scheduled,25,verified_pre_median,post_event_windows_only,"Right-censored [0,+1] and [0,+5] post-event windows because index data ends 2026-12-04 (Day 0 and Day -1 remain valid)."
+2026-12-04,MPC,scheduled,25,verified_pre_median,post_event_windows_only,"Post-event [0,+1] and [0,+5] windows are cut off at the index data end date of 2026-12-04 (Day 0 and Day -1 remain valid)."

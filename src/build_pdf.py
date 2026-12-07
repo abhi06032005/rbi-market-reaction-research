@@ -162,7 +162,7 @@ def _split_md_row(line: str) -> list[str]:
     return [c.strip().replace(r"\|", "|") for c in re.split(r"(?<!\\)\|", inner)]
 
 
-def _inline_markup(text: str) -> str:
+def _inline_markup(text: str, header: bool = False) -> str:
     """Convert markdown spans (**bold**, *italic*, `code`, $math$) to ReportLab XML cleanly."""
     # Step 1: stash $...$ math with safe alphanumeric placeholders so **bold** / *italic* spans
     # containing inline math (e.g. "*Figure 2 ($n=40$)*") stay intact across the whole span.
@@ -175,7 +175,8 @@ def _inline_markup(text: str) -> str:
 
     stashed = re.sub(r"\$([^\$]+)\$", _stash_math, text)
     c = html.escape(stashed)
-    c = re.sub(r"`([^`]+)`", r'<font face="DJMono" size="7.8" color="#1f4e78">\1</font>', c)
+    code_color = "#ffffff" if header else "#1f4e78"
+    c = re.sub(r"`([^`]+)`", rf'<font face="DJMono" size="7.8" color="{code_color}">\1</font>', c)
     c = re.sub(r"\*\*([^\*]+)\*\*", r"<b>\1</b>", c)
     c = re.sub(r"\*([^\*]+)\*", r"<i>\1</i>", c)
 
@@ -358,7 +359,7 @@ def build_pdf() -> Path:
             hdr_cells = _split_md_row(ln)
             align_cells = _split_md_row(lines[i + 1])
             is_right = [a.endswith(":") and not a.startswith(":") for a in align_cells]
-            t_rows = [[Paragraph(_inline_markup(c), st_tbl_hdr) for c in hdr_cells]]
+            t_rows = [[Paragraph(_inline_markup(c, header=True), st_tbl_hdr) for c in hdr_cells]]
             j = i + 2
             while j < len(lines) and lines[j].strip().startswith("|"):
                 row_cells = _split_md_row(lines[j])
@@ -428,7 +429,7 @@ def build_pdf() -> Path:
             i = j
             continue
 
-        if ln.startswith("**Date:**") or ln.startswith("**Repository") or ln.startswith("**Code & Data:**") or ln.startswith("**Keywords:**"):
+        if ln.startswith("**Author:**") or ln.startswith("**Date:**") or ln.startswith("**Data Cutoff") or ln.startswith("**Repository") or ln.startswith("**Code & Data:**") or ln.startswith("**Keywords:**"):
             story.append(Paragraph(_inline_markup(ln), st_meta))
             i += 1
             continue
@@ -469,7 +470,7 @@ def build_pdf() -> Path:
         topMargin=0.68 * inch,
         bottomMargin=0.65 * inch,
         title="How Do Unexpected RBI Interest Rate Decisions Affect Indian Sector Stocks? (2016-2026)",
-        author="Working Preprint",
+        author="Abhijeet Nayak",
     )
     doc.build(story, onFirstPage=_draw_header_footer, onLaterPages=_draw_header_footer)
     return MANUSCRIPT_PDF

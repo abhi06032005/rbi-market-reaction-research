@@ -51,6 +51,7 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
     audited = _read_csv(DATA_DIR / "audited_events.csv")
     source_audit = _read_csv(DATA_DIR / "event_source_audit.csv")
     exclusions = _read_csv(DATA_DIR / "exclusions.csv")
+    bulletin_ois = _read_csv(DATA_DIR / "rbi_bulletin_2023_ois.csv")
 
     if len(raw_main) != 67:
         raise ValueError(f"Expected 67 rows in rbi_rate_expectations_2016_2026.csv, got {len(raw_main)}")
@@ -58,10 +59,13 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
         raise ValueError(f"Expected 3 rows in rbi_alternative_expectations.csv, got {len(raw_alt)}")
     if len(audited) != 67 or len(source_audit) != 67:
         raise ValueError("audited_events.csv and event_source_audit.csv must each have 67 rows")
+    if len(bulletin_ois) != 41:
+        raise ValueError(f"Expected 41 rows in rbi_bulletin_2023_ois.csv, got {len(bulletin_ois)}")
 
     audited_by_date = {r["announcement_date"]: r for r in audited}
     source_by_date = {r["announcement_date"]: r for r in source_audit}
     alt_by_date = {r["announcement_date"]: r for r in raw_alt}
+    bulletin_by_date = {r["announcement_date"]: r for r in bulletin_ois}
 
     if len(audited_by_date) != 67 or set(audited_by_date) != {r["announcement_date"] for r in raw_main}:
         raise ValueError("Date mismatch between raw main CSV and audited_events.csv")
@@ -108,6 +112,33 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
             if Decimal(au["alt_surprise_bps"]) != (act_p - alt_exp) * Decimal("100"):
                 raise ValueError(f"{d}: alt surprise_bps mismatch")
 
+        # Validate RBI Bulletin Nov 2023 (Id=22190) OIS consistency and overlap with Box III.2
+        if d in bulletin_by_date:
+            bo = bulletin_by_date[d]
+            if Decimal(bo["delta_policy_rate_bps"]) != act_bps:
+                raise ValueError(f"{d}: bulletin delta_policy_rate_bps mismatch")
+            er_val = Decimal(bo["bulletin_ois_excess_return_bps"])
+            surp_val = Decimal(bo["bulletin_ois_implied_surprise_bps"])
+            if surp_val != -er_val:
+                raise ValueError(f"{d}: bulletin OIS surprise != -excess_return")
+            if Decimal(au["rbi_bulletin_ois_excess_return_bps"]) != er_val:
+                raise ValueError(f"{d}: audited_events bulletin excess return mismatch")
+            if Decimal(au["rbi_bulletin_ois_implied_surprise_bps"]) != surp_val:
+                raise ValueError(f"{d}: audited_events bulletin implied surprise mismatch")
+            if au["rbi_ois_excess_return_bps"]:
+                if Decimal(au["rbi_ois_excess_return_bps"]) != er_val:
+                    raise ValueError(f"{d}: Box III.2 overlap excess return mismatch with Bulletin 22190")
+        elif au["rbi_bulletin_ois_excess_return_bps"] or au["rbi_bulletin_ois_implied_surprise_bps"]:
+            raise ValueError(f"{d}: unexpected bulletin OIS value outside Bulletin 22190 range")
+
+    # Enforce latest credible pre-announcement poll median precedence for alternative rows
+    if source_by_date["2022-06-08"]["poll_publication_datetime_ist"][:10] <= "2022-05-16":
+        raise ValueError("2022-06-08 primary poll must be strictly later than May 16 Reuters poll")
+    if source_by_date["2024-12-06"]["poll_publication_datetime_ist"][:10] <= "2024-10-30":
+        raise ValueError("2024-12-06 primary poll must be strictly later than Oct 30 Reuters poll")
+    if Decimal(audited_by_date["2022-08-05"]["expected_repo_pct"]) != Decimal("5.25"):
+        raise ValueError("2022-08-05 primary forecast must be derived poll median (5.25%)")
+
     manifest_path = DATA_DIR / "index_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     raw_dir = DATA_DIR / "raw_indices"
@@ -122,15 +153,35 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
                 raise ValueError(f"SHA-256 mismatch for {entry['local_rel_path']}")
             raw_checked += 1
 
+    strict_rows = [r for r in audited if r["strict_pre_median_mpc"] == "true"]
+    strict_tight = sum(1 for r in strict_rows if Decimal(r["surprise_bps"]) > 0)
+    strict_ease = sum(1 for r in strict_rows if Decimal(r["surprise_bps"]) < 0)
+    strict_exp = [r for r in strict_rows if Decimal(r["surprise_bps"]) == 0]
+    strict_exp_holds = sum(1 for r in strict_exp if Decimal(r["actual_change_bps"]) == 0)
+    strict_exp_changes = sum(1 for r in strict_exp if Decimal(r["actual_change_bps"]) != 0)
+
     return {
         "total_events": len(audited),
         "mpc_events": sum(1 for r in audited if r["regime"] == "MPC"),
-        "strict_pre_median_mpc": sum(1 for r in audited if r["strict_pre_median_mpc"] == "true"),
-        "strict_surprises": sum(
-            1 for r in audited if r["strict_pre_median_mpc"] == "true" and r["is_surprise_nonzero"] == "true"
-        ),
+        "strict_pre_median_mpc": len(strict_rows),
+        "strict_surprises": strict_tight + strict_ease,
+        "strict_tightening": strict_tight,
+        "strict_easing": strict_ease,
+        "strict_expected_total": len(strict_exp),
+        "strict_expected_holds": strict_exp_holds,
+        "strict_expected_changes": strict_exp_changes,
         "all_verified_pre_mpc": sum(1 for r in audited if r["all_verified_pre_mpc"] == "true"),
         "broad_documented_mpc": sum(1 for r in audited if r["broad_documented_mpc"] == "true"),
+        "box_iii2_ois_events": sum(1 for r in audited if r["rbi_ois_implied_surprise_bps"] != ""),
+        "bulletin_ois_all_events": sum(1 for r in audited if r["rbi_bulletin_ois_implied_surprise_bps"] != ""),
+        "bulletin_ois_mpc_events": sum(
+            1 for r in audited if r["regime"] == "MPC" and r["rbi_bulletin_ois_implied_surprise_bps"] != ""
+        ),
+        "bulletin_ois_mpc_scheduled_events": sum(
+            1
+            for r in audited
+            if r["regime"] == "MPC" and r["is_scheduled"] == "true" and r["rbi_bulletin_ois_implied_surprise_bps"] != ""
+        ),
         "exclusions_rows": len(exclusions),
         "manifest_series": len(manifest),
         "raw_files_sha_verified": raw_checked,

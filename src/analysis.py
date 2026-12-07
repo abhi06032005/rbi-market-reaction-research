@@ -547,6 +547,41 @@ def run_all_analyses() -> dict[str, Any]:
             "rbi_ois_box_iii2_scheduled_only",
             extra_filter=ret_pri["rbi_ois_implied_surprise_bps"].notna() & ret_pri["is_scheduled"],
         ),
+        # Extended RBI Bulletin Nov 2023 (Id=22190) 2-month OIS sensitivity (Aug 2016 - Feb 2023)
+        regress_signed_surprise(
+            ret_pri,
+            None,
+            "ret_0",
+            "rbi_bulletin_ois_implied_surprise_bps",
+            "rbi_ois_bulletin_2023_mpc_all",
+            extra_filter=ret_pri["rbi_bulletin_ois_implied_surprise_bps"].notna() & (ret_pri["regime"] == "MPC"),
+        ),
+        regress_signed_surprise(
+            ret_pri,
+            None,
+            "ret_0_5",
+            "rbi_bulletin_ois_implied_surprise_bps",
+            "rbi_ois_bulletin_2023_mpc_all",
+            extra_filter=ret_pri["rbi_bulletin_ois_implied_surprise_bps"].notna() & (ret_pri["regime"] == "MPC"),
+        ),
+        regress_signed_surprise(
+            ret_pri,
+            None,
+            "ret_0",
+            "rbi_bulletin_ois_implied_surprise_bps",
+            "rbi_ois_bulletin_2023_mpc_scheduled_only",
+            extra_filter=ret_pri["rbi_bulletin_ois_implied_surprise_bps"].notna()
+            & (ret_pri["regime"] == "MPC")
+            & ret_pri["is_scheduled"],
+        ),
+        regress_signed_surprise(
+            ret_pri,
+            None,
+            "ret_0",
+            "rbi_bulletin_ois_implied_surprise_bps",
+            "rbi_ois_bulletin_2023_all_incl_premcp",
+            extra_filter=ret_pri["rbi_bulletin_ois_implied_surprise_bps"].notna(),
+        ),
     ]
     signed_all = pd.concat(signed_frames, ignore_index=True)
     signed_all.to_csv(TABLES_DIR / "rq2_rq3_signed_regression_summary.csv", index=False)
@@ -603,13 +638,27 @@ def run_all_analyses() -> dict[str, Any]:
     ret_shift = build_event_returns(
         events_df, prices_pri, series_type="PRI", override_times={"2022-05-04": "15:33"}
     )
-    ois_shift_cmp = regress_signed_surprise(
-        ret_shift,
-        None,
-        "ret_0",
-        "rbi_ois_implied_surprise_bps",
-        "rbi_ois_20220504_shifted_to_may05",
-        extra_filter=ret_shift["rbi_ois_implied_surprise_bps"].notna(),
+    ois_shift_cmp = pd.concat(
+        [
+            regress_signed_surprise(
+                ret_shift,
+                None,
+                "ret_0",
+                "rbi_ois_implied_surprise_bps",
+                "rbi_ois_20220504_shifted_to_may05",
+                extra_filter=ret_shift["rbi_ois_implied_surprise_bps"].notna(),
+            ),
+            regress_signed_surprise(
+                ret_shift,
+                None,
+                "ret_0",
+                "rbi_bulletin_ois_implied_surprise_bps",
+                "rbi_ois_bulletin_2023_20220504_shifted_to_may05",
+                extra_filter=ret_shift["rbi_bulletin_ois_implied_surprise_bps"].notna()
+                & (ret_shift["regime"] == "MPC"),
+            ),
+        ],
+        ignore_index=True,
     )
     ois_shift_cmp.to_csv(TABLES_DIR / "timestamp_sensitivity_2022_05_04.csv", index=False)
 

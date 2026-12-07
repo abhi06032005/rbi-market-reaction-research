@@ -327,7 +327,10 @@ def build_event_returns(
                 "pre_mpc_supplementary": erow["pre_mpc_supplementary"] == "true",
                 "alt_surprise_bps": pd.to_numeric(erow["alt_surprise_bps"], errors="coerce"),
                 "rbi_ois_implied_surprise_bps": pd.to_numeric(
-                    erow["rbi_ois_implied_surprise_bps"], errors="coerce"
+                    erow.get("rbi_ois_implied_surprise_bps"), errors="coerce"
+                ),
+                "rbi_bulletin_ois_implied_surprise_bps": pd.to_numeric(
+                    erow.get("rbi_bulletin_ois_implied_surprise_bps"), errors="coerce"
                 ),
                 "series_type": series_type,
                 "slug": slug,

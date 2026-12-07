@@ -156,12 +156,13 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
     bars = ax1.barh(labels, counts, color=colors, height=0.62, edgecolor="#333333", linewidth=0.5)
     for bar, cnt in zip(bars, counts):
         ax1.text(cnt + 0.6, bar.get_y() + bar.get_height() / 2, str(cnt), va="center", fontsize=8.5, fontweight="bold")
-    ax1.set_xlim(0, 47)
-    ax1.set_xlabel("Number of RBI Policy Announcements (Total n = 67)")
-    ax1.set_title("A. Audit Classification Across All 67 Events", loc="left")
+    total_ev = len(events)
+    ax1.set_xlim(0, max(counts) + 7)
+    ax1.set_xlabel(f"Number of RBI Policy Announcements (Total n = {total_ev})")
+    ax1.set_title(f"A. Audit Classification Across All {total_ev} Events", loc="left")
     ax1.grid(axis="x", alpha=0.25)
 
-    # Panel B: Distribution of discrete surprise magnitudes inside strict_pre_median_mpc vs OIS note
+    # Panel B: Distribution of discrete surprise magnitudes inside strict_pre_median_mpc
     strict = events[events["strict_pre_median_mpc"] == "true"].copy()
     strict["surp"] = pd.to_numeric(strict["surprise_bps"]).astype(int)
     vals_order = [-25, -10, 0, 10, 15, 25]
@@ -173,13 +174,15 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
     bars2 = ax2.bar(x_pos, y_cnt, color=bar_cols, width=0.58, edgecolor="#333333", linewidth=0.5)
     for b, cnt in zip(bars2, y_cnt):
         ax2.text(b.get_x() + b.get_width() / 2, cnt + 0.5, str(cnt), ha="center", fontsize=8.5, fontweight="bold")
+    n_strict_ev = len(strict)
+    n_nonzero_ev = int((strict["surp"] != 0).sum())
     ax2.set_xticks(x_pos)
     ax2.set_xticklabels([f"{v:+d}" if v != 0 else "0" for v in vals_order])
-    ax2.set_xlabel("Policy Rate Surprise (bps)")
-    ax2.set_ylabel("Event Count (Strict Primary n = 40)")
-    ax2.set_ylim(0, 30)
+    ax2.set_xlabel("Economist Poll Surprise (bps)")
+    ax2.set_ylabel(f"Event Count (Main Poll Sample n = {n_strict_ev})")
+    ax2.set_ylim(0, max(y_cnt) + 4)
     ax2.grid(axis="y", alpha=0.25)
-    ax2.set_title("B. Surprise Distribution in Strict MPC Sample (14 Nonzero)", loc="left")
+    ax2.set_title(f"B. Surprise Distribution in Main Poll Sample ({n_nonzero_ev} Nonzero)", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig2_surprise_and_audit_coverage.png")
@@ -219,8 +222,10 @@ def make_fig3_abs_returns(ret_pri: pd.DataFrame, abs_sum: pd.DataFrame, non_even
             zorder=4,
         )
 
-    ax.bar(x - w, d0["mean_abs_surprise"], width=w, color="#c0392b", alpha=0.72, edgecolor="#333333", lw=0.6, label="Unexpected Decision (n=14, Mean)")
-    ax.bar(x, d0["mean_abs_hold"], width=w, color="#2980b9", alpha=0.72, edgecolor="#333333", lw=0.6, label="Expected Decision (n=26, Mean)")
+    n_u = int(d0["n_surprise"].iloc[0])
+    n_e = int(d0["n_hold"].iloc[0])
+    ax.bar(x - w, d0["mean_abs_surprise"], width=w, color="#c0392b", alpha=0.72, edgecolor="#333333", lw=0.6, label=f"Unexpected Decision (n={n_u}, Mean)")
+    ax.bar(x, d0["mean_abs_hold"], width=w, color="#2980b9", alpha=0.72, edgecolor="#333333", lw=0.6, label=f"Expected Decision (n={n_e}, Mean)")
     ax.bar(x + w, ne["mean_abs_ret"], width=w, color="#95a5a6", alpha=0.80, edgecolor="#333333", lw=0.6, label=f"Non-Event Weekdays (n={int(ne['n_non_event_days'].iloc[0])}, Mean)")
 
     ax.set_xticks(x)
@@ -279,7 +284,11 @@ def make_fig4_sector_heatmap(ret_pri: pd.DataFrame) -> None:
 
     cbar = fig.colorbar(im, ax=ax, shrink=0.82, pad=0.02)
     cbar.set_label("Day 0 Return (%)")
-    ax.set_title("Day 0 Sector Returns (%) Across All 14 Strict Surprises and 2 Unscheduled Missing-Poll Decisions", loc="left")
+    n_miss = int(meta["is_missing"].sum())
+    ax.set_title(
+        f"Day 0 Sector Returns (%) Across {n_strict} Poll Surprises and {n_miss} Unscheduled Missing-Poll Decisions",
+        loc="left",
+    )
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig4_sector_return_heatmap.png")
@@ -340,7 +349,7 @@ def _plot_hc3_scatter_panel(
     ax.text(
         0.04,
         0.05,
-        f"Slope/25bps: {beta25:+.2f}%\nHC3 p = {p_val:.3f}, R² = {fit.rsquared:.3f}",
+        f"Slope/25bps: {beta25:+.2f} pp\nHC3 p = {p_val:.3f}, R² = {fit.rsquared:.3f}",
         transform=ax.transAxes,
         fontsize=8.0,
         bbox={"boxstyle": "round,pad=0.3", "facecolor": "#ffffff", "edgecolor": "#cccccc", "alpha": 0.9},
@@ -366,8 +375,8 @@ def make_fig5_surprise_scatter(ret_pri: pd.DataFrame) -> None:
         n50["surprise_bps"].to_numpy(dtype=float),
         n50["ret_0"].to_numpy(dtype=float),
         n50["announcement_date"].tolist(),
-        "A. Nifty 50 (Strict Survey, n=40)",
-        "Survey Surprise (bps)",
+        f"A. Nifty 50 (Economist Poll, n={len(n50)})",
+        "Economist Poll Surprise (bps)",
         "Day 0 Return (%)",
         rng_seed=11,
     )
@@ -376,8 +385,8 @@ def make_fig5_surprise_scatter(ret_pri: pd.DataFrame) -> None:
         bnk["surprise_bps"].to_numpy(dtype=float),
         bnk["ret_0"].to_numpy(dtype=float),
         bnk["announcement_date"].tolist(),
-        "B. Nifty Bank (Strict Survey, n=40)",
-        "Survey Surprise (bps)",
+        f"B. Nifty Bank (Economist Poll, n={len(bnk)})",
+        "Economist Poll Surprise (bps)",
         "",
         rng_seed=22,
     )
@@ -386,8 +395,8 @@ def make_fig5_surprise_scatter(ret_pri: pd.DataFrame) -> None:
         ois["rbi_ois_implied_surprise_bps"].to_numpy(dtype=float),
         ois["ret_0"].to_numpy(dtype=float),
         ois["announcement_date"].tolist(),
-        "C. Nifty Bank (RBI Box III.2 OIS, n=19)",
-        "RBI OIS Surprise (bps)",
+        f"C. Nifty Bank (Market OIS Box III.2, n={len(ois)})",
+        "Market-Implied OIS Surprise (bps)",
         "",
         rng_seed=33,
     )
@@ -409,10 +418,19 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
     # Day 0..5 are ret_cum_0..5 relative to close[-1]
     cols_map = {-1: "ret_m1", 0: "ret_cum_0", 1: "ret_cum_1", 2: "ret_cum_2", 3: "ret_cum_3", 4: "ret_cum_4", 5: "ret_cum_5"}
 
+    tight_df = strict_bnk[strict_bnk["surprise_bps"] > 0]
+    ease_df = strict_bnk[strict_bnk["surprise_bps"] < 0]
+    exp_df = strict_bnk[strict_bnk["surprise_bps"] == 0]
+    n_t0, n_t5 = int(tight_df["ret_cum_0"].notna().sum()), int(tight_df["ret_cum_5"].notna().sum())
+    n_e0, n_e5 = int(ease_df["ret_cum_0"].notna().sum()), int(ease_df["ret_cum_5"].notna().sum())
+    n_x0 = int(exp_df["ret_cum_0"].notna().sum())
+    tight_lbl = f"Tightening Surprises (n={n_t0}/{n_t5})" if n_t0 != n_t5 else f"Tightening Surprises (n={n_t0})"
+    ease_lbl = f"Easing Surprises (n={n_e0}/{n_e5})" if n_e0 != n_e5 else f"Easing Surprises (n={n_e0})"
+
     groups = [
-        ("Tightening Surprises (n=7 / 6)", strict_bnk[strict_bnk["surprise_bps"] > 0], "#c0392b", "-o"),
-        ("Easing Surprises (n=7)", strict_bnk[strict_bnk["surprise_bps"] < 0], "#1e8449", "-s"),
-        ("Expected Decisions (n=26)", strict_bnk[strict_bnk["surprise_bps"] == 0], "#2980b9", "--^"),
+        (tight_lbl, tight_df, "#c0392b", "-o"),
+        (ease_lbl, ease_df, "#1e8449", "-s"),
+        (f"Expected Decisions (n={n_x0})", exp_df, "#2980b9", "--^"),
     ]
     for label, gdf, col, fmt in groups:
         means, ses = [], []
@@ -430,29 +448,31 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
     ax1.set_ylabel("Nifty Bank Mean Compounded Return ± 1 SE (%)")
     ax1.grid(alpha=0.25)
     ax1.legend(loc="upper left", fontsize=7.6, frameon=True)
-    ax1.set_title("A. Nifty Bank Event-Time Return Profile (Strict MPC)", loc="left")
+    ax1.set_title("A. Nifty Bank Event-Time Return Profile (Main Poll Sample)", loc="left")
 
-    # Panel B: Robustness forest plot (beta per 25 bps with HC3 95% CI) for Nifty 50 & Nifty Bank
+    # Panel B: Sensitivity forest plot (beta per 25 bps with HC3 95% CI) for Nifty 50 & Nifty Bank
     specs = [
-        ("strict_mpc", "ret_0", "Strict Pre-Poll Median (n=40)"),
-        ("all_verified_pre_mpc", "ret_0", "All Verified Pre-Ann. (n=50)"),
-        ("broad_mpc", "ret_0", "Broad Documented MPC (n=61)"),
-        ("broad_mpc_scheduled_only", "ret_0", "Broad Scheduled Only (n=60)"),
-        ("strict_mpc_alt_expectations", "ret_0", "Alt. Expectation Poll (n=40)"),
-        ("strict_mpc_no_2020", "ret_0", "Excl. 2020 COVID Year (n=39)"),
-        ("strict_mpc_early_2016_2021", "ret_0", "Early Subperiod 2016-21 (n=17)"),
-        ("strict_mpc_recent_2022_2026", "ret_0", "Recent Subperiod 2022-26 (n=23)"),
-        ("strict_mpc_tri", "ret_0", "Total Return Index TRI (n=40)"),
-        ("rbi_ois_box_iii2_scheduled_only", "ret_0", "RBI Box III.2 OIS Sched. (n=16)"),
-        ("rbi_ois_box_iii2_all", "ret_0", "RBI Box III.2 OIS All (n=19)"),
+        ("strict_mpc", "ret_0", "Main Poll Median"),
+        ("all_verified_pre_mpc", "ret_0", "All Verified Pre-Ann. Poll"),
+        ("broad_mpc", "ret_0", "Broad Documented Poll"),
+        ("broad_mpc_scheduled_only", "ret_0", "Broad Scheduled Poll Only"),
+        ("strict_mpc_alt_expectations", "ret_0", "Alt. Expectation Poll"),
+        ("strict_mpc_no_2020", "ret_0", "Excl. 2020 COVID Year"),
+        ("strict_mpc_early_2016_2021", "ret_0", "Early Subperiod 2016-21"),
+        ("strict_mpc_recent_2022_2026", "ret_0", "Recent Subperiod 2022-26"),
+        ("strict_mpc_tri", "ret_0", "Total Return Index TRI"),
+        ("rbi_ois_box_iii2_scheduled_only", "ret_0", "Market OIS Box III.2 Sched."),
+        ("rbi_ois_box_iii2_all", "ret_0", "Market OIS Box III.2 All"),
+        ("rbi_ois_bulletin_2023_mpc_scheduled_only", "ret_0", "Market OIS Bulletin Sched."),
+        ("rbi_ois_bulletin_2023_mpc_all", "ret_0", "Market OIS Bulletin MPC All"),
     ]
     n50_rows, bnk_rows, lbls = [], [], []
-    for sp, outc, lbl in specs[::-1]:
+    for sp, outc, base_lbl in specs[::-1]:
         r50 = signed_sum[(signed_sum["sample"] == sp) & (signed_sum["outcome"] == outc) & (signed_sum["slug"] == "nifty_50")].iloc[0]
         rb = signed_sum[(signed_sum["sample"] == sp) & (signed_sum["outcome"] == outc) & (signed_sum["slug"] == "nifty_bank")].iloc[0]
         n50_rows.append(r50)
         bnk_rows.append(rb)
-        lbls.append(lbl)
+        lbls.append(f"{base_lbl} (n={int(r50['n_total'])})")
 
     y_pos = np.arange(len(lbls))
     ax2.axvline(0, color="#666666", ls="--", lw=0.9)
@@ -480,12 +500,12 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
             label="Nifty Bank" if idx == 0 else "",
         )
     ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(lbls, fontsize=8.0)
-    ax2.set_xlabel("OLS Slope per +25 bps Surprise (%, with 95% HC3 CI)")
+    ax2.set_yticklabels(lbls, fontsize=7.8)
+    ax2.set_xlabel("OLS Slope per +25 bps Surprise (pp, with 95% HC3 CI)")
     ax2.set_xlim(-3.9, 3.9)
     ax2.grid(axis="x", alpha=0.25)
     ax2.legend(loc="lower right", fontsize=8.0, frameon=True)
-    ax2.set_title("B. Sensitivity of Day 0 Slope Across Specifications", loc="left")
+    ax2.set_title("B. Day 0 Return Slopes Across Sensitivity Checks", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig6_cumulative_persistence_and_robustness.png")
