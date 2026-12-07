@@ -140,7 +140,19 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
         raise ValueError("2022-08-05 primary forecast must be derived poll median (5.25%)")
 
     manifest_path = DATA_DIR / "index_manifest.json"
+    manifest_csv_path = DATA_DIR / "index_manifest.csv"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest_csv_rows = _read_csv(manifest_csv_path)
+    if len(manifest) != 18 or len(manifest_csv_rows) != 18:
+        raise ValueError("index_manifest.json and index_manifest.csv must each contain 18 series")
+    csv_manifest_map = {(r["slug"], r["series_type"]): r for r in manifest_csv_rows}
+    for entry in manifest:
+        c_entry = csv_manifest_map.get((entry["slug"], entry["series_type"]))
+        if not c_entry or c_entry["sha256"] != entry["sha256"] or c_entry["end_date"] != entry["end_date"]:
+            raise ValueError(f"Manifest JSON/CSV mismatch for {entry['slug']} {entry['series_type']}")
+        if entry["start_date"] != "2015-07-01" or entry["end_date"] != "2026-12-04" or int(entry["row_count"]) != 2832:
+            raise ValueError(f"Unexpected index coverage in manifest for {entry['slug']} {entry['series_type']}")
+
     raw_dir = DATA_DIR / "raw_indices"
     raw_checked = 0
     if verify_raw_hashes and raw_dir.exists():
@@ -152,6 +164,15 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
             if digest != entry["sha256"]:
                 raise ValueError(f"SHA-256 mismatch for {entry['local_rel_path']}")
             raw_checked += 1
+
+    bulletin_major_dates = {
+        r["announcement_date"]
+        for r in bulletin_ois
+        if r["regime"] == "MPC" and abs(Decimal(r["bulletin_ois_excess_return_bps"])) >= Decimal("15")
+    }
+    expected_major_dates = {"2018-10-05", "2020-03-27", "2022-02-10", "2022-05-04", "2022-09-30"}
+    if bulletin_major_dates != expected_major_dates:
+        raise ValueError(f"Unexpected RBI Bulletin major OIS surprise dates: {sorted(bulletin_major_dates)}")
 
     strict_rows = [r for r in audited if r["strict_pre_median_mpc"] == "true"]
     strict_tight = sum(1 for r in strict_rows if Decimal(r["surprise_bps"]) > 0)
@@ -182,6 +203,7 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
             for r in audited
             if r["regime"] == "MPC" and r["is_scheduled"] == "true" and r["rbi_bulletin_ois_implied_surprise_bps"] != ""
         ),
+        "bulletin_ois_mpc_major_surprises": len(bulletin_major_dates),
         "exclusions_rows": len(exclusions),
         "manifest_series": len(manifest),
         "raw_files_sha_verified": raw_checked,

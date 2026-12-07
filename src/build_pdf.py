@@ -249,6 +249,11 @@ def build_pdf() -> Path:
         firstLineIndent=-10,
         spaceAfter=4,
     )
+    st_ref = ParagraphStyle(
+        "PreprintRef",
+        parent=st_bullet,
+        alignment=TA_LEFT,
+    )
     st_eq = ParagraphStyle(
         "PreprintEq",
         parent=styles["Normal"],
@@ -296,6 +301,7 @@ def build_pdf() -> Path:
     )
 
     story: list = []
+    in_references = False
     i = 0
     while i < len(lines):
         ln = lines[i].rstrip()
@@ -304,6 +310,7 @@ def build_pdf() -> Path:
             continue
 
         if ln.strip() == "---":
+            in_references = False
             story.append(Spacer(1, 3))
             story.append(HRFlowable(width="100%", thickness=0.6, color=colors.HexColor("#cbd2d9")))
             story.append(Spacer(1, 5))
@@ -311,12 +318,15 @@ def build_pdf() -> Path:
             continue
 
         if ln.startswith("# "):
+            in_references = False
             story.append(Paragraph(_inline_markup(ln[2:].strip()), st_title))
             i += 1
             continue
 
         if ln.startswith("## "):
-            story.append(Paragraph(_inline_markup(ln[3:].strip()), st_h2))
+            heading_txt = ln[3:].strip()
+            in_references = heading_txt.lower() == "references"
+            story.append(Paragraph(_inline_markup(heading_txt), st_h2))
             i += 1
             continue
 
@@ -441,7 +451,7 @@ def build_pdf() -> Path:
 
         if re.match(r"^(\-|\u2014|\d+\.)\s+", ln.strip()):
             cleaned = re.sub(r"^\-\s+", "• ", ln.strip())
-            story.append(Paragraph(_inline_markup(cleaned), st_bullet))
+            story.append(Paragraph(_inline_markup(cleaned), st_ref if in_references else st_bullet))
             i += 1
             continue
 

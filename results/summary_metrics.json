@@ -15,6 +15,7 @@
     "bulletin_ois_all_events": 41,
     "bulletin_ois_mpc_events": 40,
     "bulletin_ois_mpc_scheduled_events": 37,
+    "bulletin_ois_mpc_major_surprises": 5,
     "exclusions_rows": 28,
     "manifest_series": 18,
     "raw_files_sha_verified": 18

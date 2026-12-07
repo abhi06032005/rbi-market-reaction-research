@@ -24,6 +24,7 @@ def test_audit_invariants_and_manifest_pass() -> None:
     assert summary["bulletin_ois_all_events"] == 41
     assert summary["bulletin_ois_mpc_events"] == 40
     assert summary["bulletin_ois_mpc_scheduled_events"] == 37
+    assert summary["bulletin_ois_mpc_major_surprises"] == 5
     assert summary["manifest_series"] == 18
 
 
@@ -88,16 +89,26 @@ def test_bulletin_ois_compatibility_and_overlap() -> None:
     assert len([r for r in nonzero_mpc if int(r["bulletin_ois_implied_surprise_bps"]) < 0]) == 25
 
     overlap_count = 0
+    major_dates = set()
     for row in bul:
         d = row["announcement_date"]
         er = int(float(row["bulletin_ois_excess_return_bps"]))
         surp = int(float(row["bulletin_ois_implied_surprise_bps"]))
         assert surp == -er
         assert int(float(aud[d]["rbi_bulletin_ois_implied_surprise_bps"])) == surp
+        if abs(er) >= 15:
+            major_dates.add(d)
         if row["overlaps_box_iii2_ar_2022_23"] == "true":
             overlap_count += 1
             assert int(float(aud[d]["rbi_ois_implied_surprise_bps"])) == surp
     assert overlap_count == 19
+    assert major_dates == {
+        "2018-10-05",
+        "2020-03-27",
+        "2022-02-10",
+        "2022-05-04",
+        "2022-09-30",
+    }
     assert int(float(aud["2016-08-09"]["rbi_bulletin_ois_implied_surprise_bps"])) == 9
     assert int(float(aud["2022-05-04"]["rbi_bulletin_ois_implied_surprise_bps"])) == 40
 
@@ -171,3 +182,29 @@ def test_references_bib_verified_dois_and_entries() -> None:
     # Sanity check balanced braces in bib entries
     entries = re.findall(r"@\w+\{", bib)
     assert len(entries) >= 12
+
+
+def test_download_preserves_manifest_and_freeze_cutoff() -> None:
+    import csv
+    import inspect
+    import json
+    from src import download_indices
+
+    assert download_indices.DATE_CHUNKS[-1] == ("01-Jul-2026", "04-Dec-2026")
+    sig = inspect.signature(download_indices.main)
+    assert sig.parameters["update_manifest"].default is False
+
+    json_rows = json.loads(download_indices.MANIFEST_JSON.read_text(encoding="utf-8"))
+    with download_indices.MANIFEST_CSV.open("r", encoding="utf-8", newline="") as f:
+        csv_rows = list(csv.DictReader(f))
+
+    assert len(json_rows) == 18
+    assert len(csv_rows) == 18
+    json_hashes = {(r["slug"], r["series_type"]): r["sha256"] for r in json_rows}
+    csv_hashes = {(r["slug"], r["series_type"]): r["sha256"] for r in csv_rows}
+    assert json_hashes == csv_hashes
+    for r in json_rows:
+        assert r["start_date"] == "2015-07-01"
+        assert r["end_date"] == "2026-12-04"
+        assert int(r["row_count"]) == 2832
+

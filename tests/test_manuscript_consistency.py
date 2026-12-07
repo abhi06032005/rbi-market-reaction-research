@@ -119,8 +119,8 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         "— Unverified / Blocked (403, incl. 2020-03-27)": [str(len(unver)), "1", "1", "0"],
         "— Broad Documented MPC Sample": [str(len(broad)), "15", "46", "0"],
         "— Unscheduled Missing Survey (2020-05-22, 2022-05-04)": [str(len(miss)), "—", "—", "2"],
-        "Separate Market OIS: RBI Box III.2 (2020-03 to 2023-02)": [str(len(box)), "16 (4 tight, 12 ease)", "3", "0"],
-        "Separate Market OIS: RBI Bulletin MPC (2016-10 to 2023-02)": [str(len(bul_mpc)), "36 (11 tight, 25 ease)", "4", "0"],
+        "Separate Market OIS: RBI Box III.2 (2020-03 to 2023-02)": [str(len(box)), "16 nonzero (4 major; 4 tight, 12 ease)", "3", "0"],
+        "Separate Market OIS: RBI Bulletin MPC (2016-10 to 2023-02)": [str(len(bul_mpc)), "36 nonzero (5 major; 11 tight, 25 ease)", "4", "0"],
     }
     assert set(t1_map.keys()) == set(expected_t1.keys())
     for k, exp_vals in expected_t1.items():
@@ -326,6 +326,24 @@ def test_manuscript_and_report_audit_rules_enforced() -> None:
     assert "only the unscheduled may 4, 2022" not in ms.lower()
     assert "confirming markets digested" not in ms.lower()
     assert "10.1016/j.iref.2016.08.004" not in ms
+
+    # Abstract word count (150-200 words, plain English)
+    abs_match = re.search(r"## Abstract\s*\n(.*?)\n---", ms, flags=re.DOTALL)
+    assert abs_match is not None, "Abstract section not found"
+    abstract_text = abs_match.group(1).strip()
+    ws_words = len(abstract_text.split())
+    hyphen_words = len(re.findall(r"[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)?", abstract_text))
+    assert 150 <= ws_words <= 200, f"Abstract whitespace word count {ws_words} outside 150-200"
+    assert 150 <= hyphen_words <= 200, f"Abstract token word count {hyphen_words} outside 150-200"
+
+    # Accurate RBI OIS excess return definition, 5 major surprises distinction, and factual AI disclosure
+    for doc in (ms, ar):
+        doc_low = re.sub(r"[*`]", "", doc.lower())
+        assert "excess return" in doc_low
+        assert "fixed" in doc_low and "overnight mibor" in doc_low and "realized" in doc_low
+        assert "5 major" in doc_low or "five major" in doc_low
+    assert "were reviewed by the author" not in ms.lower()
+    assert "verified by the author" not in ms.lower()
 
     # Every line in manuscript.md must have balanced inline code and inline math delimiters
     for idx, line in enumerate(ms.splitlines(), start=1):

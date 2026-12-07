@@ -120,11 +120,12 @@ def generate_audit_report() -> Path:
         "`2022-08-05` keeps the Reuters poll median `5.25%` over its `5.40%` mode; `2024-12-06` keeps the November 28 Reuters poll `6.50%` over the October 30 Reuters poll `6.25%`)."
     )
     lines.append(
-        f"- **Separate market-implied OIS datasets (2-month MIBOR-OIS excess return, never pooled with economist surveys)**: "
-        f"RBI Annual Report 2022–23 Box III.2 covers **{summary['audit']['box_iii2_ois_events']}** MPC announcements (`2020-03-27` to `2023-02-08`); "
+        f"- **Separate market-implied OIS datasets (ex-post 2-month MIBOR-OIS excess return = pre-meeting fixed rate minus realized compounded overnight MIBOR; `surprise = -excess_return`, never pooled with economist surveys)**: "
+        f"RBI Annual Report 2022–23 Box III.2 covers **{summary['audit']['box_iii2_ois_events']}** MPC announcements (`2020-03-27` to `2023-02-08`, `16` nonzero values); "
         f"RBI Bulletin Nov 2023 (`Id=22190`) covers **{len(bulletin_ois)}** announcements (`2016-08-09` to `2023-02-08`), "
-        f"comprising **{summary['audit']['bulletin_ois_mpc_events']}** MPC announcements (**{summary['audit']['bulletin_ois_mpc_scheduled_events']}** scheduled) "
-        f"and matching all **{summary['audit']['box_iii2_ois_events']}** overlapping Box III.2 rows identically."
+        f"comprising **{summary['audit']['bulletin_ois_mpc_events']}** MPC announcements (**{summary['audit']['bulletin_ois_mpc_scheduled_events']}** scheduled, **36** nonzero excess-return entries including **11** tightening and **25** easing values) "
+        f"and matching all **{summary['audit']['box_iii2_ois_events']}** overlapping Box III.2 rows identically. "
+        f"Whereas 31 MPC announcements have minor excess returns (`1–12 bps`), the RBI Bulletin identifies only **{summary['audit']['bulletin_ois_mpc_major_surprises']} major market surprises** (`|excess return| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, and `2022-09-30`)."
     )
     lines.append(f"- **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **{len(excl)}** entries.")
     lines.append(
@@ -137,7 +138,8 @@ def generate_audit_report() -> Path:
     lines.append("## 2. Index Data Integrity and Cross-Source Verification")
     lines.append(
         f"- Official NSE EOD series downloaded from `niftyindices.com` (`{n_series}` series: {n_indices} indices x PRI and TRI, "
-        f"spanning `{data_start}` to `{data_end}`, exact `{n_rows_per_series}` trading days each, `{n_missing_vs_n50}` missing dates relative to Nifty 50)."
+        f"spanning `{data_start}` to `{data_end}`, exact `{n_rows_per_series}` trading days each, `{n_missing_vs_n50}` missing dates relative to Nifty 50; "
+        "verified against preserved original SHA-256 checksums in `data/index_manifest.json` and `data/index_manifest.csv`)."
     )
     lines.append(
         f"- Cross-check against Yahoo Finance (`yfinance`) confirms `corr = 1.0` on overlapping dates while documenting "
@@ -184,7 +186,11 @@ def generate_audit_report() -> Path:
 
     lines.append("")
     lines.append("### 3C. Market-Implied RBI OIS Sensitivity (Box III.2 vs. Extended Bulletin Nov 2023)")
-    lines.append("| OIS Specification | Index | n | Surprises | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |")
+    lines.append(
+        "_Note: `Nonzero OIS` counts all announcements with non-zero 2-month excess returns (including `1–12 bps` money-market drift), "
+        "whereas the original RBI Bulletin identifies **5 major surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`)._"
+    )
+    lines.append("| OIS Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |")
     lines.append("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     ois_specs = [
         ("Box III.2 OIS All (`2020-03` to `2023-02`)", "rbi_ois_box_iii2_all", rq2),

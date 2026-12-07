@@ -55,7 +55,7 @@ DATE_CHUNKS: list[tuple[str, str]] = [
     ("01-Jul-2023", "30-Jun-2024"),
     ("01-Jul-2024", "30-Jun-2025"),
     ("01-Jul-2025", "30-Jun-2026"),
-    ("01-Jul-2026", "07-Dec-2026"),
+    ("01-Jul-2026", "04-Dec-2026"),
 ]
 
 HEADERS = {
@@ -143,10 +143,19 @@ def fetch_tri_series(session: requests.Session, index_name: str) -> pd.DataFrame
     return df
 
 
-def main() -> None:
+def main(update_manifest: bool = False) -> None:
+    """Download NSE PRI/TRI CSVs and preserve original SHA-256 manifests unless update_manifest=True."""
+    import argparse
+
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     retrieved_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     manifest_rows: list[dict[str, Any]] = []
+
+    has_existing_manifest = MANIFEST_JSON.exists() and MANIFEST_CSV.exists()
+    existing_hashes: dict[tuple[str, str], dict[str, Any]] = {}
+    if has_existing_manifest:
+        for entry in json.loads(MANIFEST_JSON.read_text(encoding="utf-8")):
+            existing_hashes[(entry["slug"], entry["series_type"])] = entry
 
     session = requests.Session()
     # Warm cookie/session on main page
@@ -177,6 +186,7 @@ def main() -> None:
             dates_set = set(df_s["date"])
             missing_vs_n50 = sorted(nifty50_dates - dates_set) if nifty50_dates is not None else []
             extra_vs_n50 = sorted(dates_set - nifty50_dates) if nifty50_dates is not None else []
+            digest = sha256_file(out_path)
             manifest_rows.append(
                 {
                     "slug": slug,
@@ -191,7 +201,7 @@ def main() -> None:
                     "missing_vs_nifty50_count": len(missing_vs_n50),
                     "missing_vs_nifty50_dates": ";".join(missing_vs_n50),
                     "extra_vs_nifty50_count": len(extra_vs_n50),
-                    "sha256": sha256_file(out_path),
+                    "sha256": digest,
                     "local_rel_path": str(out_path.relative_to(REPO_ROOT)).replace("\\", "/"),
                     "source_url": src_url,
                     "source_portal": "https://www.niftyindices.com/reports/historical-data",
@@ -200,16 +210,37 @@ def main() -> None:
                     "redistribution_note": "Raw index series excluded from git per niftyindices.com Terms of Use; regenerate via src/download_indices.py",
                 }
             )
+            status_note = ""
+            if has_existing_manifest and not update_manifest:
+                orig = existing_hashes.get((slug, series_type))
+                if not orig or orig["sha256"] != digest:
+                    raise ValueError(
+                        f"Downloaded {slug} {series_type} SHA-256 ({digest[:12]}...) does not match preserved manifest "
+                        f"({orig['sha256'][:12] if orig else 'missing'}...); original manifest left untouched."
+                    )
+                status_note = " [matches preserved SHA-256]"
             print(
                 f"  {slug} {series_type}: {len(df_s)} rows ({df_s['date'].iloc[0]}..{df_s['date'].iloc[-1]}), "
-                f"missing_vs_n50={len(missing_vs_n50)}, sha256={manifest_rows[-1]['sha256'][:12]}...",
+                f"missing_vs_n50={len(missing_vs_n50)}, sha256={digest[:12]}...{status_note}",
                 flush=True,
             )
 
-    MANIFEST_JSON.write_text(json.dumps(manifest_rows, indent=2), encoding="utf-8")
-    pd.DataFrame(manifest_rows).to_csv(MANIFEST_CSV, index=False)
-    print(f"Saved manifest: {MANIFEST_CSV} & {MANIFEST_JSON}", flush=True)
+    if update_manifest or not has_existing_manifest:
+        MANIFEST_JSON.write_text(json.dumps(manifest_rows, indent=2), encoding="utf-8")
+        pd.DataFrame(manifest_rows).to_csv(MANIFEST_CSV, index=False)
+        print(f"Saved manifest: {MANIFEST_CSV} & {MANIFEST_JSON}", flush=True)
+    else:
+        print(f"Preserved original SHA-256 manifests: {MANIFEST_CSV} & {MANIFEST_JSON}", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Download official NSE sector index PRI and TRI series.")
+    parser.add_argument(
+        "--update-manifest",
+        action="store_true",
+        help="Explicitly regenerate data/index_manifest.json and data/index_manifest.csv instead of verifying against preserved checksums.",
+    )
+    cli_args = parser.parse_args()
+    main(update_manifest=cli_args.update_manifest)

@@ -15,12 +15,12 @@ Generated programmatically from verified repository artifacts (`data/audited_eve
 - **Broader verified pre-announcement sample (`all_verified_pre_mpc`)**: **50** events (**14** surprises).
 - **Broad documented MPC sample (`broad_documented_mpc`)**: **61** events (**15** surprises, adding unverified emergency cut 2020-03-27).
 - **Alternative economist forecast audit (`data/rbi_alternative_expectations.csv`)**: **3** entries checked against the rule of using the latest credible pre-announcement poll median (`2022-06-08` keeps the June 6 Moneycontrol poll `4.80%` over the May 16 Reuters poll `4.75%`; `2022-08-05` keeps the Reuters poll median `5.25%` over its `5.40%` mode; `2024-12-06` keeps the November 28 Reuters poll `6.50%` over the October 30 Reuters poll `6.25%`).
-- **Separate market-implied OIS datasets (2-month MIBOR-OIS excess return, never pooled with economist surveys)**: RBI Annual Report 2022–23 Box III.2 covers **19** MPC announcements (`2020-03-27` to `2023-02-08`); RBI Bulletin Nov 2023 (`Id=22190`) covers **41** announcements (`2016-08-09` to `2023-02-08`), comprising **40** MPC announcements (**37** scheduled) and matching all **19** overlapping Box III.2 rows identically.
+- **Separate market-implied OIS datasets (ex-post 2-month MIBOR-OIS excess return = pre-meeting fixed rate minus realized compounded overnight MIBOR; `surprise = -excess_return`, never pooled with economist surveys)**: RBI Annual Report 2022–23 Box III.2 covers **19** MPC announcements (`2020-03-27` to `2023-02-08`, `16` nonzero values); RBI Bulletin Nov 2023 (`Id=22190`) covers **41** announcements (`2016-08-09` to `2023-02-08`), comprising **40** MPC announcements (**37** scheduled, **36** nonzero excess-return entries including **11** tightening and **25** easing values) and matching all **19** overlapping Box III.2 rows identically. Whereas 31 MPC announcements have minor excess returns (`1–12 bps`), the RBI Bulletin identifies only **5 major market surprises** (`|excess return| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, and `2022-09-30`).
 - **Exclusions / sensitivity rows logged in `data/exclusions.csv`**: **28** entries.
 - **Day 0 alignment & overlaps**: `n_shifted_day0_events = 0`, `overlapping_window_events = 0`, `est_window_short_events = 0`.
 
 ## 2. Index Data Integrity and Cross-Source Verification
-- Official NSE EOD series downloaded from `niftyindices.com` (`18` series: 9 indices x PRI and TRI, spanning `2015-07-01` to `2026-12-04`, exact `2832` trading days each, `0` missing dates relative to Nifty 50).
+- Official NSE EOD series downloaded from `niftyindices.com` (`18` series: 9 indices x PRI and TRI, spanning `2015-07-01` to `2026-12-04`, exact `2832` trading days each, `0` missing dates relative to Nifty 50; verified against preserved original SHA-256 checksums in `data/index_manifest.json` and `data/index_manifest.csv`).
 - Cross-check against Yahoo Finance (`yfinance`) confirms `corr = 1.0` on overlapping dates while documenting `14-30` missing trading sessions per index in Yahoo Finance:
 
 | Index Slug | YF Ticker | NI Rows | YF Rows | Missing in YF | Max % Close Diff | Corr |
@@ -63,7 +63,8 @@ Generated programmatically from verified repository artifacts (`data/audited_eve
 | Nifty PSU Bank | +0.31 pp | 0.63 pp | [-0.93, +1.55] | 0.628 | - | 0.0071 |
 
 ### 3C. Market-Implied RBI OIS Sensitivity (Box III.2 vs. Extended Bulletin Nov 2023)
-| OIS Specification | Index | n | Surprises | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |
+_Note: `Nonzero OIS` counts all announcements with non-zero 2-month excess returns (including `1–12 bps` money-market drift), whereas the original RBI Bulletin identifies **5 major surprises** (`|ER| >= 15 bps`: `2018-10-05`, `2020-03-27`, `2022-02-10`, `2022-05-04`, `2022-09-30`)._
+| OIS Specification | Index | n | Nonzero OIS | Slope / +25 bps (pp) | 95% HC3 CI (pp) | HC3 p | Holm p (7 Core) | R² |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | Box III.2 OIS All (`2020-03` to `2023-02`) | Nifty 50 | 19 | 16 | -0.72 pp | [-3.19, +1.74] | 0.564 | - | 0.1720 |
 | Box III.2 OIS All (`2020-03` to `2023-02`) | Nifty Bank | 19 | 16 | -1.26 pp | [-3.07, +0.54] | 0.170 | 1.000 | 0.2056 |

@@ -16,8 +16,8 @@ def run_pipeline(download_indices: bool = False) -> None:
     """Execute data validation, event-study inference, figure export, report, and PDF build."""
     raw_dir = DATA_DIR / "raw_indices"
     if download_indices or not raw_dir.exists() or len(list(raw_dir.glob("*.csv"))) < 18:
-        print("Downloading official NSE index PRI and TRI series from niftyindices.com...")
-        download_all()
+        print("Downloading official NSE index PRI and TRI series from niftyindices.com (preserving manifest checksums)...")
+        download_all(update_manifest=False)
 
     print("1/5 Verifying audited event ledger and index SHA-256 manifests...")
     verify_audit_and_manifests(verify_raw_hashes=True)
@@ -41,7 +41,7 @@ def main() -> None:
     parser.add_argument(
         "--download",
         action="store_true",
-        help="Re-download all 18 official NSE PRI/TRI CSVs from niftyindices.com before running analysis.",
+        help="Re-download all 18 official NSE PRI/TRI CSVs from niftyindices.com and verify against preserved manifest checksums before running analysis.",
     )
     args = parser.parse_args()
     run_pipeline(download_indices=args.download)
