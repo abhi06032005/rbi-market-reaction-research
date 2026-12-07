@@ -1,0 +1,29 @@
+announcement_date,regime,meeting_type,surprise_bps,audit_status,excluded_from,reason
+2016-02-02,pre_MPC,scheduled,0,verified_pre_median,primary_mpc_sample,Pre-MPC regime (before Oct 2016 MPC framework); status=verified_pre_median. Supplementary only.
+2016-04-05,pre_MPC,scheduled,0,unverified,primary_mpc_sample,Pre-MPC regime (before Oct 2016 MPC framework); status=unverified. Supplementary only.
+2016-06-07,pre_MPC,scheduled,0,verified_pre_median,primary_mpc_sample,Pre-MPC regime (before Oct 2016 MPC framework); status=verified_pre_median. Supplementary only.
+2016-08-09,pre_MPC,scheduled,0,retrospective_only,primary_mpc_sample,Pre-MPC regime (before Oct 2016 MPC framework); status=retrospective_only. Supplementary only.
+2017-08-02,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2017-10-04,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2018-04-05,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2018-08-01,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2018-12-05,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_liveblog_rewrite); retained in broader sensitivity samples.
+2019-04-04,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2019-10-04,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (prior_survey_median); retained in broader sensitivity samples.
+2020-02-06,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (single_bank_research_note); retained in broader sensitivity samples.
+2020-03-27,MPC,emergency_advanced,-25,unverified,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=unverified (unverified_source_403_emergency); retained in broader sensitivity samples.
+2020-05-22,MPC,advanced,,missing,all_survey_samples,No pre-announcement economist survey exists for unscheduled emergency/off-cycle meeting (RBI OIS available separately).
+2020-10-09,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_recap); retained in broader sensitivity samples.
+2020-12-04,MPC,scheduled,0,unverified,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=unverified (unverified_source_403); retained in broader sensitivity samples.
+2021-02-05,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_pre_preview); retained in broader sensitivity samples.
+2021-06-04,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_liveblog_rewrite); retained in broader sensitivity samples.
+2021-08-06,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_majority_poll); retained in broader sensitivity samples.
+2022-02-10,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (pre_reuters_poll_no_count_printed); retained in broader sensitivity samples.
+2022-04-08,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_pre_preview); retained in broader sensitivity samples.
+2022-05-04,MPC,off_cycle,,missing,all_survey_samples,No pre-announcement economist survey exists for unscheduled emergency/off-cycle meeting (RBI OIS available separately).
+2022-12-07,MPC,scheduled,0,retrospective_only,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=retrospective_only (post_decision_live_rewrite); retained in broader sensitivity samples.
+2023-06-08,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_majority_preview); retained in broader sensitivity samples.
+2023-08-10,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (qualitative_pre_preview); retained in broader sensitivity samples.
+2023-12-08,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (pre_mc_poll_no_count_printed); retained in broader sensitivity samples.
+2025-08-06,MPC,scheduled,0,verified_pre_other,strict_pre_median_mpc,Excluded from strict_pre_median_mpc because audit_status=verified_pre_other (pre_reuters_poll_no_count_printed); retained in broader sensitivity samples.
+2026-12-04,MPC,scheduled,25,verified_pre_median,post_event_windows_only,"Right-censored [0,+1] and [0,+5] post-event windows because index data ends 2026-12-04 (Day 0 and Day -1 remain valid)."

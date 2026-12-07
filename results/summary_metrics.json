@@ -1,0 +1,24 @@
+{
+  "audit": {
+    "total_events": 67,
+    "mpc_events": 63,
+    "strict_pre_median_mpc": 40,
+    "strict_surprises": 14,
+    "all_verified_pre_mpc": 50,
+    "broad_documented_mpc": 61,
+    "exclusions_rows": 28,
+    "manifest_series": 18,
+    "raw_files_sha_verified": 18
+  },
+  "seed": 20261207,
+  "n_draws": 10000,
+  "n_shifted_day0_events": 0,
+  "overlapping_window_events": [],
+  "right_censored_0_1_events": [
+    "2026-12-04"
+  ],
+  "right_censored_0_5_events": [
+    "2026-12-04"
+  ],
+  "est_window_short_events": []
+}
