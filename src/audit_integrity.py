@@ -185,13 +185,21 @@ def verify_audit_and_manifests(verify_raw_hashes: bool = True) -> dict[str, Any]
         for r in strict_rows
         if source_by_date[r["announcement_date"]]["poll_statistic_type"] == "mc_consensus_unverified_count"
     )
+    strict_explicit_medians = sum(
+        1
+        for r in strict_rows
+        if "median" in source_by_date[r["announcement_date"]]["poll_statistic_type"]
+    )
     strict_verified_median_maj = len(strict_rows) - strict_mc_unquantified
+    strict_majority_or_unanimous = strict_verified_median_maj - strict_explicit_medians
 
     return {
         "total_events": len(audited),
         "mpc_events": sum(1 for r in audited if r["regime"] == "MPC"),
         "strict_pre_median_mpc": len(strict_rows),
         "strict_verified_median_or_majority_mpc": strict_verified_median_maj,
+        "strict_explicit_medians": strict_explicit_medians,
+        "strict_majority_or_unanimous": strict_majority_or_unanimous,
         "strict_mc_unquantified_consensus": strict_mc_unquantified,
         "strict_surprises": strict_tight + strict_ease,
         "strict_tightening": strict_tight,

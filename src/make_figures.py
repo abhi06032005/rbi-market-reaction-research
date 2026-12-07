@@ -142,11 +142,11 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
 
     # Panel A: Audit breakdown of all 67 announcements
     cats = [
-        ("Baseline Pre-Poll Sample (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
-        ("Verified Pre-Preview/Other (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_other")).sum()), "#5499c7"),
+        ("Verified Pre-Median/Maj. (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
+        ("Other Verified Pre-Poll/Note (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_other")).sum()), "#5499c7"),
         ("Retrospective Recap Only (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "retrospective_only")).sum()), "#d4ac0d"),
-        ("Source 403 / Unverified (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "unverified")).sum()), "#ca6f1e"),
-        ("Missing Pre-Survey (Unscheduled MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "missing")).sum()), "#922b21"),
+        ("Blocked 403 / Unverified (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "unverified")).sum()), "#ca6f1e"),
+        ("Unscheduled Missing Poll (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "missing")).sum()), "#922b21"),
         ("Pre-MPC Regime (Feb-Aug 2016, Suppl.)", int((events["regime"] == "pre_MPC").sum()), "#7f8c8d"),
     ]
     labels = [c[0] for c in cats][::-1]
@@ -452,8 +452,7 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
 
     # Panel B: Sensitivity forest plot (beta per 25 bps with HC3 95% CI) for Nifty 50 & Nifty Bank
     specs = [
-        ("strict_mpc", "ret_0", "Baseline Pre-Poll Sample"),
-        ("strict_mpc_verified_median_majority", "ret_0", "Verified Median/Maj. Only"),
+        ("strict_mpc", "ret_0", "Verified Pre-Poll Baseline"),
         ("all_verified_pre_mpc", "ret_0", "All Verified Pre-Ann. Poll"),
         ("broad_mpc", "ret_0", "Broad Documented Poll"),
         ("broad_mpc_scheduled_only", "ret_0", "Broad Scheduled Poll Only"),

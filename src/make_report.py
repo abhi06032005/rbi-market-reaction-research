@@ -92,17 +92,19 @@ def generate_audit_report() -> Path:
         surp_cnt = int(((mpc["audit_status"] == st) & (mpc["is_surprise_nonzero"] == "true")).sum())
         lines.append(f"  - `{st}`: **{cnt}** events (**{surp_cnt}** nonzero surprises)")
     lines.append(
-        f"- **Strict Poll Recheck (`40` Baseline vs. `37` Verified Median/Majority)**: Within the **{len(strict_mpc)}** pre-decision baseline meetings "
+        f"- **Complete Baseline Median/Majority Verification (`{summary['audit']['strict_verified_median_or_majority_mpc']}` of `{len(strict_mpc)}`)**: Within the **{len(strict_mpc)}** `verified_pre_median` baseline meetings "
         f"(**{len(strict_surp)}** surprises: **{n_tight}** tightening, **{n_ease}** easing; **{len(strict_exp)}** expected: **{n_holds}** holds, **{n_exp_chg}** expected changes), "
-        f"**{summary['audit']['strict_verified_median_or_majority_mpc']}** establish explicit medians (`4`) or strict `>50%` majority/unanimous counts (`33`), while "
-        f"**{summary['audit']['strict_mc_unquantified_consensus']} Moneycontrol consensus entries** (`2022-06-08`, `2023-10-06`, `2024-10-09`) lack accessible count breakdowns "
-        "in preserved text and are excluded in the `n = 37` strict sensitivity check (`Nifty 50` Day 0 slope `+0.21 pp, p = 0.518`; `Bank +0.01 pp, p = 0.970`)."
+        f"**{summary['audit']['strict_explicit_medians']}** establish explicit or distribution-derived medians and **{summary['audit']['strict_majority_or_unanimous']}** establish strict `>50%` majority or unanimous counts "
+        f"(`{summary['audit']['strict_mc_unquantified_consensus']}` remaining unquantified consensus rows). The final source-verification pass confirmed: "
+        "`2022-06-08` via Bloomberg median of `37` economists at `4.80%` (`2022-06-07T07:59:48+05:30` ET BFSI mirror of Moneycontrol Decision Guide `8649931`), "
+        "`2023-10-06` via Reuters `70 of 71` economists at `6.50%` (`2023-10-04T13:04:53+05:30` Financial Express mirror of Investing.com AU `2991313`), and "
+        "`2024-10-09` via Reuters `>80%` of `76` economists (`63` hold vs. `13` cut) at `6.50%` (`2024-10-07T15:43:00+05:30` Times of India mirror of `reuters.com` `2024-10-07`)."
     )
     lines.append(
         f"- **Multi-Day Windows & Cutoff**: `{censored_str}` post-meeting sessions are cut off at `{data_end}`, giving **{n_post}** events (**{n_post_surp}** surprises) for `[0,+1]`, `[0,+5]`, `Day +1`, and `[+1,+5]`."
     )
     lines.append(
-        f"- **Alternative Economist Forecasts (`data/rbi_alternative_expectations.csv`)**: **{len(alt_exp)}** competing entries checked under the latest pre-announcement poll rule (`2022-06-08`, `2022-08-05`, `2024-12-06`)."
+        f"- **Alternative Economist Forecasts (`data/rbi_alternative_expectations.csv`)**: **{len(alt_exp)}** competing entries checked under the latest pre-announcement poll rule (`2022-06-08` June 7 Bloomberg `4.80%` over May 16 Reuters `4.75%`; `2022-08-05` median `5.25%` over mode `5.40%`; `2024-12-06` Nov 28 `6.50%` over Oct 30 `6.25%`)."
     )
     lines.append(
         f"- **Retrospective 2-Month Market OIS Proxies (Never Pooled with Surveys)**: In a 2-month MIBOR-OIS contract, excess return equals the pre-meeting fixed rate minus realized compounded overnight MIBOR (`surprise = -excess_return`), which reflects two post-meeting months of overnight rates. "
@@ -200,21 +202,25 @@ def generate_audit_report() -> Path:
 
     lines.append("")
     lines.append("## 2. Deviations from Initial Methodology (`METHODOLOGY.md`)")
-    lines.append("1. **Poll majority equivalence & 3 unquantified Moneycontrol rows**: `33` baseline polls report strict `>50%` majority/unanimous counts pinning down the median without printing the literal word `median`, while `3` Moneycontrol baseline entries (`2022-06-08`, `2023-10-06`, `2024-10-09`) do not establish an explicit count or median in preserved text and are separated via the `n = 37` sensitivity check.")
+    lines.append(
+        f"1. **Poll majority equivalence**: While `METHODOLOGY.md` emphasized explicit medians over modes, "
+        f"`{summary['audit']['strict_explicit_medians']}` baseline polls report explicit or distribution-derived medians and "
+        f"`{summary['audit']['strict_majority_or_unanimous']}` report strict `>50%` majority or unanimous counts pointing to one exact repo rate (pinning down the sample median without printing the word `median`)."
+    )
     lines.append("2. **Extended OIS proxy sample**: Added RBI Bulletin Nov 2023 (`n = 40` MPC / `41` total) alongside Box III.2 (`n = 19`), labeled explicitly as retrospective 2-month proxies.")
     lines.append("3. **Post-review econometric additions**: Fixed two-sample BCa jackknife weighting (Efron Eq. 15.36) to align with `scipy.stats.bootstrap`, and added Welch's *t*-test, prior 20-day volatility control, and strictly post-Day-0 `[+1,+5]` decomposition.")
     lines.append("4. **PDF/Cutoff adaptations**: Verified the final `7` post-Dec-2025 RBI announcements via HTML press release pages due to `rbidocs` anti-bot challenges; excluded `2026-12-04` from multi-day post-event windows (`n = 39`).")
 
     lines.append("")
     lines.append("## 3. Remaining Limitations")
-    lines.append("- **Low power**: Only `14` scheduled baseline surprises (`13` strictly verified median/majority), yielding `±0.4` to `±1.4 pp` confidence intervals; null findings do not prove zero true effects.")
-    lines.append("- **Uneven temporal coverage & omitted unscheduled shocks**: Coverage is `1/6` in `2020` and omits all `3` unscheduled meetings from survey analyses.")
+    lines.append("- **Low power**: Only `14` scheduled baseline surprises within `±25 bps`, yielding `±0.4` to `±1.4 pp` confidence intervals; null findings do not prove zero true effects.")
+    lines.append("- **Uneven temporal coverage & omitted unscheduled shocks**: Coverage is `1/6` in `2020` and omits all `3` unscheduled meetings (`2020-03-27` unverified behind `403`; `2020-05-22` and `2022-05-04` missing surveys) from survey analyses.")
     lines.append("- **Daily closes & omitted path/communication shocks**: Daily close-to-close returns bundle non-policy intraday news and do not separate target-rate surprises from forward-guidance/path cues emphasized by Lakdawala & Sengupta (2025) and Gupta et al. (2024).")
     lines.append("- **Retrospective OIS contamination**: Two-month MIBOR-OIS excess returns incorporate two months of realized post-announcement overnight rates and macro news.")
 
     lines.append("")
     lines.append("## 4. Unresolved Issues & Required Author Checks Before External Submission")
-    lines.append("- **Blocked Moneycontrol & NDTV Profit URLs (`HTTP 403`)**: Six baseline Moneycontrol/NDTV URLs return `HTTP 403` to automated `urllib` fetches (`2016-10-04`, `2022-06-08`, `2022-09-30`, `2023-10-06`, `2024-02-08`, `2024-10-09`, `2026-12-04`), leaving the `3` Moneycontrol consensus polls (`2022-06-08`, `2023-10-06`, `2024-10-09`) without verified respondent distributions in automated checks.")
+    lines.append("- **Blocked URLs returning `HTTP 401/403` to automated `urllib` fetches**: `2` excluded MPC rows (`2020-03-27`, `2020-12-04`) and `1` pre-MPC row (`2016-04-05`) remain `unverified` (`HTTP 403` without an accessible pre-meeting mirror). Within the `40` `verified_pre_median` baseline, `4` Moneycontrol/NDTV `verified_source_url` links (`2016-10-04`, `2022-09-30`, `2024-02-08`, `2026-12-04`) return `HTTP 403` (their quoted counts were verified earlier); `2022-06-08` Moneycontrol `8649931` (`403`), `2023-10-06` Investing.com AU `2991313` (`403`), and `2024-10-09` Reuters `2024-10-07` (`401`) are verified via `HTTP 200` syndicated mirrors on ET BFSI, Financial Express, and Times of India.")
     lines.append("- **SSL chain errors on `indiatoday.in`**: Three accessible articles (`2019-06-06`, `2019-08-07`, `2024-06-07`) threw local CA certificate verification errors in plain Python `urllib`.")
     lines.append("- **Anti-bot challenge on 7 `rbidocs` PDFs**: Automated downloads of the December 2025–December 2026 policy PDFs were blocked by an anti-bot challenge; HTML press release pages confirmed the decisions.")
     lines.append("- **Independent human verification required**: Automated tests confirm internal numerical parity and accessible link quotes, but a line-by-line human review by the author of raw sources, code, and claims remains required before formal submission.")

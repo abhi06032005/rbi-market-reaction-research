@@ -118,25 +118,25 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             str(sum(r["surprise_bps"] == "0" for r in aud)),
             str(sum(r["surprise_bps"] == "" for r in aud)),
         ],
-        "Pre-MPC Context (2016-02 to 2016-08)": [str(len(pre_mpc)), "0", "4", "0"],
+        "Pre-MPC Context (pre_MPC, 2016-02 to 2016-08)": [str(len(pre_mpc)), "0", "4", "0"],
         "MPC Era Economist Polls (2016-10 to 2026-12) Total": [
             str(len(mpc)),
             str(sum(r["surprise_bps"] not in ("", "0") for r in mpc)),
             str(sum(r["surprise_bps"] == "0" for r in mpc)),
             str(len(miss)),
         ],
-        "— Pre-Decision Poll Baseline (37 verified median/majority + 3 MC consensus)": [
+        "— Verified Pre-Poll Baseline (verified_pre_median: 5 med., 35 maj.)": [
             str(len(strict)),
             "14 (8 tight, 6 ease)",
             "26 (19 holds, 7 changes)",
             "0",
         ],
-        "— Verified Preview (no poll count)": [str(len(pre_other)), "0", "10", "0"],
-        "— All Verified Pre-Announcement MPC": [str(len(all_pre)), "14", "36", "0"],
-        "— Post-Announcement Recap Only": [str(len(recap)), "0", "9", "0"],
-        "— Unverified / Blocked (403, incl. 2020-03-27)": [str(len(unver)), "1", "1", "0"],
-        "— Broad Documented MPC Sample": [str(len(broad)), "15", "46", "0"],
-        "— Unscheduled Missing Survey (2020-05-22, 2022-05-04)": [str(len(miss)), "—", "—", "2"],
+        "— Other Verified Pre-Announcement (verified_pre_other)": [str(len(pre_other)), "0", "10", "0"],
+        "— All Verified Pre-Announcement MPC (all_verified_pre_mpc)": [str(len(all_pre)), "14", "36", "0"],
+        "— Post-Announcement Recap Only (retrospective_only)": [str(len(recap)), "0", "9", "0"],
+        "— Unverified / Blocked Links (unverified: 2020-03-27, 2020-12-04)": [str(len(unver)), "1", "1", "0"],
+        "— Broad Documented MPC Sample (broad_documented_mpc)": [str(len(broad)), "15", "46", "0"],
+        "— Unscheduled Missing Survey (missing: 2020-05-22, 2022-05-04)": [str(len(miss)), "—", "—", "2"],
         "Retrospective Market OIS Proxy: RBI Box III.2 (2020-03 to 2023-02)": [
             str(len(box)),
             "16 nonzero (4 major; 4 tight, 12 ease)",
@@ -254,7 +254,6 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
     vol_df = pd.read_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv").set_index("slug")
     ta1_spec_map = [
         ("Baseline Pre-Decision Poll Sample (MPC)", rq2, "strict_mpc", "ret_0"),
-        ("Verified Median/Majority Only (excl. 3 MC consensus)", rq2, "strict_mpc_verified_median_majority", "ret_0"),
         ("Prior 20-Day Volatility Control ([-20, -1])", None, "vol20_ctrl", "ret_0"),
         ("All Verified Pre-Announcement MPC", rq2, "all_verified_pre_mpc", "ret_0"),
         ("Broad Documented MPC", rq2, "broad_mpc", "ret_0"),
@@ -431,6 +430,11 @@ def test_manuscript_and_report_audit_rules_enforced() -> None:
     assert "confirming markets digested" not in ms.lower()
     assert "10.1016/j.iref.2016.08.004" not in ms
     assert "Unresolved Issues" in ar
+    assert "lack pre-meeting polls or counts" not in ms.lower()
+    assert "15 (mc, no count)" not in ms.lower()
+    assert "37 verified median/majority" not in ms.lower()
+    assert "3 unquantified" not in (ms + ar + rm).lower()
+    assert "37 economists" in ms and "70 of 71" in ms and "76 economists" in ms
 
     # Abstract word count (150-200 words, plain English)
     abs_match = re.search(r"## Abstract\s*\n(.*?)\n---", ms, flags=re.DOTALL)

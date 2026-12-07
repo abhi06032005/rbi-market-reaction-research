@@ -13,9 +13,9 @@
 
 This study examines the announcement-day association between unexpected Reserve Bank of India repo rate decisions and Indian stock returns from 2016 through 2026.
 
-We audited all 63 Monetary Policy Committee meetings against RBI releases and Reuters and Moneycontrol polls. Forty meetings form the pre-decision baseline sample (14 surprises: 8 higher and 6 lower than expected; 26 matching forecasts), while 23 lack pre-meeting polls or counts. Using official daily closes for Nifty 50 and eight sector indices, we compare announcement-day moves against ordinary weekdays and separately examine retrospective two-month swap proxies.
+We audited all 63 Monetary Policy Committee meetings against RBI releases and Reuters, Bloomberg, and Moneycontrol polls. Forty meetings form the baseline sample with verified medians or majorities (14 surprises: 8 higher, 6 lower; 26 expected). The remaining 23 are excluded due to uncounted or single-bank previews (10), retrospective recaps (9), inaccessible links (2), or unscheduled meetings without polls (2). Using official daily closes for Nifty 50 and eight sectors, we compare announcement moves against ordinary weekdays and analyze retrospective two-month swap proxies separately.
 
-On average, unexpected decisions did not coincide with bigger stock swings. Nifty 50 moved `0.59%` on unexpected days versus `0.78%` on expected days (difference `-0.19` percentage points, `95% CI [-0.61, +0.33]`). Eight indices moved slightly less on unexpected days, while Nifty Auto moved slightly more (`+0.02` percentage points). Surprises showed no steady link with Day 0 or post-announcement `[+1,+5]` returns, even after controlling for prior 20-day volatility. With 14 surprises and daily closes, null results do not prove zero effect.
+Unexpected decisions did not bring bigger stock swings. Nifty 50 moved `0.59%` on unexpected days versus `0.78%` on expected days (difference `-0.19` percentage points, `95% CI [-0.61, +0.33]`). Eight indices moved slightly less on unexpected days, while Nifty Auto moved slightly more (`+0.02` percentage points). Surprises showed no steady link with Day 0 or post-announcement `[+1,+5]` returns, even after volatility controls. Null findings do not prove zero effect.
 
 ---
 
@@ -45,35 +45,34 @@ All `67` announcements occurred during open NSE trading hours before the `15:30 
 
 ### 2.2 Rechecking Economist Polls and Retrospective OIS Proxies
 
-Auditing every source URL through December 7, 2026 (`data/event_source_audit.csv`, `data/exclusions.csv`) separated all `63` MPC decisions using economist polls into five groups:
+Auditing every source URL through December 7, 2026 (`data/event_source_audit.csv`, `data/exclusions.csv`) separated all `63` MPC decisions using `audit_status` labels in the CSV files into five groups:
 
-- **Pre-decision poll baseline (`n = 40`):** Latest accessible pre-announcement Reuters, Bloomberg (via Mint), or Moneycontrol poll report. Across these `40` meetings, `14` differed from the RBI decision (`8` tightening and `6` easing) and `26` matched forecasts (`19` rate holds and `7` expected rate cuts or hikes).
-- **Pre-meeting previews without poll counts (`n = 10`):** Published before the announcement using qualitative phrasing or a single-bank note without a survey tally.
-- **Post-announcement recaps (`n = 9`):** Published or rewritten after the decision.
-- **Blocked/unverified sources (`n = 2`):** Links returning access errors without an open pre-meeting mirror (`2020-03-27` emergency cut and `2020-12-04`; across the entire audit, four links returned 403/429 errors, and one KELO mirror on `2022-08-05` was replaced by an accessible Economic Times mirror).
-- **Unscheduled meetings lacking surveys (`n = 2`):** Inter-meeting announcements on `2020-05-22` and `2022-05-04`.
+- **Verified pre-decision poll baseline (`verified_pre_median`, `n = 40`):** Latest accessible pre-announcement Reuters, Bloomberg, or Moneycontrol report establishing an explicit median (`5`) or strict `>50%` majority/unanimous count (`35`). Across these `40` meetings, `14` differed from the RBI decision (`8` tightening and `6` easing) and `26` matched forecasts (`19` rate holds and `7` expected rate cuts or hikes).
+- **Other verified pre-announcement sources (`verified_pre_other`, `n = 10`):** Early prior-round surveys (`2019-10-04`), single-bank research notes (`2020-02-06`), and pre-meeting qualitative previews or polls lacking a directly verified breakdown.
+- **Retrospective recaps only (`retrospective_only`, `n = 9`):** Articles published or rewritten after the announcement.
+- **Blocked / unverified links (`unverified`, `n = 2`):** Links returning `HTTP 403` access errors without an open pre-meeting mirror (`2020-03-27` emergency cut and `2020-12-04`; an inaccessible KELO link on `2022-08-05` was replaced by an Economic Times mirror, and blocked links on `2022-06-08`, `2023-10-06`, and `2024-10-09` were verified via open syndicated mirrors).
+- **Unscheduled meetings lacking surveys (`missing`, `n = 2`):** Inter-meeting announcements on `2020-05-22` and `2022-05-04` with no pre-meeting poll.
 
-**Strict verification of medians and majorities:** In line with `METHODOLOGY.md`, we rechecked whether every baseline poll in `n = 40` actually establishes an explicit median or a strict `>50%` majority forecast rather than relying on an unspecified consensus. Across the `40` baseline meetings:
-- **`4`** establish an explicit or full-distribution-derived median (`2016-12-07`, `2017-04-06` also unanimous `60/60`, `2019-12-05`, and `2022-08-05`).
-- **`33`** establish a strict `>50%` majority or unanimous count pointing to one exact repo rate (mathematically pinning down the sample median), including `2018-06-06` (`30/56` vs. `26/56`), `2020-08-06` (Hans India Reuters report quoting *"around two-thirds"*, without exact `N`), `2021-12-08` (`all 28` in Bloomberg alongside a 50-economist Reuters consensus inside Mint), `2022-09-30` (Moneycontrol verbatim `"all 20 economists"`, though URL returns `403`), and `2026-12-04` (`56 of 61` in a Nov 13–20, 2026 Reuters poll, Moneycontrol URL `403`).
-- **`3` Moneycontrol entries (`2022-06-08` `n=15`, `2023-10-06` `n>=10`, `2024-10-09` `n=12`) do not establish a median or `>50%` breakdown in preserved quotes:** Their accessible snippets state only *"is likely to"* or *"is expected to"* (an unspecified consensus), their Moneycontrol URLs return HTTP `403` to automated checks, and `2023-10-06` carries a post-decision webpage update note. We do **not** treat those three rows as verified medians: `data/event_source_audit.csv` flags them separately, and Section 5 tests an `n = 37` strict sensitivity subset excluding all three. *(External search corroborates a separate `70 of 71` Reuters poll for `2023-10-06`, while for `2022-06-08` the alternative May 16 Reuters distribution of `53` respondents yields a `+35 bps` median of `4.75%`.)*
+**Verification of all `40` baseline medians and majorities:** In line with `METHODOLOGY.md`, we rechecked whether every baseline poll in `verified_pre_median` (`n = 40`) actually establishes an explicit median or a strict `>50%` majority forecast rather than relying on an unspecified consensus. All **`40` of `40`** meetings are now verified (`0` unquantified consensus rows remain):
+- **`5`** establish an explicit or full-distribution-derived median: `2016-12-07`, `2017-04-06` (also unanimous `60/60`), `2019-12-05`, `2022-06-08` (Bloomberg median `4.80%` across 37 economists, verified via ET BFSI published `2022-06-07T07:59:48+05:30` and Moneycontrol Decision Guide `8649931`), and `2022-08-05` (`63` responses).
+- **`35`** establish a strict `>50%` majority or unanimous count pointing to one exact repo rate (mathematically pinning down the sample median), including `2018-06-06` (`30/56` vs. `26/56`), `2020-08-06` (Hans India Reuters report quoting *"around two-thirds"*, without exact `N`), `2021-12-08` (`all 28` in Bloomberg alongside a 50-economist Reuters consensus inside Mint), `2022-09-30` (Moneycontrol verbatim `"all 20 economists"`, saved prior to `HTTP 403`), `2023-10-06` (Reuters 70 of 71 expecting `6.50%`, verified via Financial Express published `2023-10-04T13:04:53+05:30` and Investing.com AU `2991313`), `2024-10-09` (Reuters `>80%` of 76 economists—`63` hold vs. `12` `-25 bps` and `1` `6.15%`, verified via Times of India published `2024-10-07T15:43:00+05:30` and `reuters.com`), and `2026-12-04` (`56 of 61` in a Nov 13–20, 2026 Reuters poll, Moneycontrol URL `403`).
 
-Checking `data/rbi_alternative_expectations.csv` (`3` entries) confirms the primary baseline uses the latest pre-announcement poll median on `2022-06-08` (June 6 over May 16 Reuters) and `2024-12-06` (November 28 `6.50%` over October 30 `6.25%`), and follows `METHODOLOGY.md`'s median (`5.25%`) over the mode (`5.40%`) on `2022-08-05`.
+Checking `data/rbi_alternative_expectations.csv` (`3` entries) confirms the primary baseline uses the latest pre-announcement poll median on `2022-06-08` (June 7 Bloomberg median `4.80%` over May 16 Reuters `4.75%`) and `2024-12-06` (November 28 `6.50%` over October 30 `6.25%`), and follows `METHODOLOGY.md`'s median (`5.25%`) over the mode (`5.40%`) on `2022-08-05`.
 
 **Retrospective two-month market OIS proxies (kept separate):** Because unscheduled decisions lack pre-meeting surveys, we examine two RBI OIS datasets separately from economist polls: **RBI Box III.2** (`19` meetings, `2020-03` to `2023-02`, including `3` unscheduled meetings) and **Extended RBI Bulletin Nov 2023 Table 1** (John et al., 2023; `41` total rows = `1` pre-MPC on `2016-08-09` plus `40` MPC meetings, `37` scheduled). Both measure the `2-month MIBOR-OIS excess return`: the pre-meeting fixed 2-month OIS rate minus the realized compounded daily overnight MIBOR observed over the following two months (`surprise = -excess return`). Across `40` Bulletin MPC events, `36` have nonzero excess returns (`11` tightening, `25` easing) and `4` equal `0 bps`; `31` ordinary meetings show small `1–12 bps` drift, whereas the Bulletin highlights **five major surprises (`|excess return| >= 15 bps`)**: `2018-10-05` (`ER +15`, OIS `-15 bps`), `2020-03-27` (`+24 / -24 bps`), `2022-02-10` (`+17 / -17 bps`), `2022-05-04` (`-40 / +40 bps`), and `2022-09-30` (`-15 / +15 bps`). Crucially, because realized floating rates cover two months **after** the announcement, these OIS values absorb post-meeting liquidity shifts, follow-on speeches, and macro news—so they are **retrospective proxies**, not clean announcement-time monetary shocks (unlike the intraday/event-window decompositions in Gürkaynak et al., 2005 and Lakdawala & Sengupta, 2025).
 
 | Sample / Category | Meetings | Unexpected / Nonzero OIS | Expected / Zero OIS | No Survey |
 |---|---:|---:|---:|---:|
 | **All Checked Economist-Poll Events** (`2016-02` to `2026-12`) | **67** | **15** | **50** | **2** |
-| Pre-MPC Context (`2016-02` to `2016-08`) | 4 | 0 | 4 | 0 |
+| Pre-MPC Context (`pre_MPC`, `2016-02` to `2016-08`) | 4 | 0 | 4 | 0 |
 | **MPC Era Economist Polls (`2016-10` to `2026-12`) Total** | **63** | **15** | **46** | **2** |
-| — Pre-Decision Poll Baseline (`37` verified median/majority + `3` MC consensus) | **40** | **14** (8 tight, 6 ease) | **26** (19 holds, 7 changes) | **0** |
-| — Verified Preview (no poll count) | 10 | 0 | 10 | 0 |
-| — All Verified Pre-Announcement MPC | 50 | 14 | 36 | 0 |
-| — Post-Announcement Recap Only | 9 | 0 | 9 | 0 |
-| — Unverified / Blocked (403, incl. `2020-03-27`) | 2 | 1 | 1 | 0 |
-| — Broad Documented MPC Sample | 61 | 15 | 46 | 0 |
-| — Unscheduled Missing Survey (`2020-05-22`, `2022-05-04`) | 2 | — | — | 2 |
+| — Verified Pre-Poll Baseline (`verified_pre_median`: `5` med., `35` maj.) | **40** | **14** (8 tight, 6 ease) | **26** (19 holds, 7 changes) | **0** |
+| — Other Verified Pre-Announcement (`verified_pre_other`) | 10 | 0 | 10 | 0 |
+| — All Verified Pre-Announcement MPC (`all_verified_pre_mpc`) | 50 | 14 | 36 | 0 |
+| — Post-Announcement Recap Only (`retrospective_only`) | 9 | 0 | 9 | 0 |
+| — Unverified / Blocked Links (`unverified`: `2020-03-27`, `2020-12-04`) | 2 | 1 | 1 | 0 |
+| — Broad Documented MPC Sample (`broad_documented_mpc`) | 61 | 15 | 46 | 0 |
+| — Unscheduled Missing Survey (`missing`: `2020-05-22`, `2022-05-04`) | 2 | — | — | 2 |
 | **Retrospective Market OIS Proxy: RBI Box III.2** (`2020-03` to `2023-02`) | **19** | **16 nonzero** (`4` major; 4 tight, 12 ease) | **3** | **0** |
 | **Retrospective Market OIS Proxy: RBI Bulletin MPC** (`2016-10` to `2023-02`) | **40** | **36 nonzero** (`5` major; 11 tight, 25 ease) | **4** | **0** |
 
@@ -84,10 +83,10 @@ Checking `data/rbi_alternative_expectations.csv` (`3` entries) confirms the prim
 
 ### 2.3 Selection Bias: Annual Coverage and Included vs. Excluded Meetings
 
+Inclusion in the `40`-meeting baseline varies sharply across years (Figure 2, Table 2). While `2016` (`2/2`), `2024` (`6/6`), `2025` (`5/6`), and `2026` (`6/6`) achieve near-complete coverage (`17` of `18` meetings in `2024–2026`), only `1` of `6` meetings in `2020` (`16.7%`) and `3` of `7` in `2022` (`42.9%`) had verifiable pre-decision polls—so COVID-era policy shifts and post-pandemic tightening pivots are underrepresented.
+
 ![Audit Status and Surprise Distribution](../results/figures/fig2_surprise_and_audit_coverage.png)  
 *Figure 2. Audit classification across all 67 events (Panel A) and baseline surprise distribution (`n=40`, Panel B).*
-
-Inclusion in the `40`-meeting baseline varies sharply across years (Table 2). While `2016` (`2/2`), `2024` (`6/6`), `2025` (`5/6`), and `2026` (`6/6`) achieve near-complete coverage (`17` of `18` meetings in `2024–2026`), only `1` of `6` meetings in `2020` (`16.7%`) and `3` of `7` in `2022` (`42.9%`) had verifiable pre-decision polls—so COVID-era policy shifts and post-pandemic tightening pivots are underrepresented.
 
 Comparing the `40` included and `23` excluded MPC meetings directly (`results/tables/selection_bias_comparison.csv`) shows why excluding `23` meetings does **not** simply create a uniformly calmer sample:
 - On **Nifty 50 Day 0**, average absolute returns were actually **higher** in the `40` included meetings (**`0.715%`**, median `0.569%`, SD `0.777%`) than in the `23` excluded meetings (**`0.649%`**, median `0.456%`, SD `0.545%`; difference `+0.07 pp`, Welch `p = 0.696`), with mean signed returns of `+0.18%` vs. `-0.05%`.
@@ -131,7 +130,7 @@ Full formulas appear in **Appendix A**. In brief, our empirical design has four 
 ### 3.2 Actual Deviations from Initial Plan (`METHODOLOGY.md`)
 
 Four practical deviations from `METHODOLOGY.md` are documented transparently:
-- **Poll majority equivalence and 3 unquantified Moneycontrol rows:** While `METHODOLOGY.md` emphasized medians over modes, `33` baseline articles report `>50%` majority/unanimous counts (`e.g., 26/44` or `56/61`, which mathematically equal the median) rather than printing the word "median", and `3` Moneycontrol baseline rows lack explicit counts (`2022-06-08`, `2023-10-06`, `2024-10-09`); all `3` are tested separately via an `n = 37` strict sensitivity subset.
+- **Poll majority equivalence:** While `METHODOLOGY.md` emphasized explicit medians over modes, `5` baseline polls report explicit or derived medians and `35` report strict `>50%` majority or unanimous counts (e.g., `26/44` or `56/61`, which mathematically pin down the sample median without printing the word "median").
 - **Extended RBI Bulletin OIS proxy check:** Beyond Annual Report Box III.2 (`n = 19`), we added RBI Nov 2023 Bulletin Table 1 (`n = 40` MPC / `41`), explicitly labeling both as retrospective 2-month OIS proxies.
 - **Additional statistical checks:** Peer-review revision fixed the two-sample BCa jackknife scaling to match `scipy.stats.bootstrap` and added Welch's *t*-test, prior 20-day volatility controls, and `[+1,+5]` post-Day-0 return separation.
 - **Access & cutoff adaptations:** Seven recent RBI PDFs (`2025-12` to `2026-12`) hit `rbidocs` anti-bot challenges and were checked on `www.rbi.org.in` HTML press release pages; `2026-12-04` multi-day returns are cut off at the December 4 NSE data end date.
@@ -175,7 +174,7 @@ Table 4 and Figure 4 list all `14` baseline surprises plus the `2` unscheduled m
 | `2023-04-06` | 6.50 → 6.50 | 6.75 | -25 | 62 economists | +0.24% | +0.10% | +2.84% | +0.85% | +3.08% | — |
 | `2025-06-06` | 6.00 → 5.50 | 5.75 | -25 | 61 economists | +1.02% | +1.47% | +4.68% | -0.13% | -0.42% | — |
 | `2019-08-07` | 5.75 → 5.40 | 5.50 | -10 | 66 economists | -0.85% | -1.14% | -1.43% | +0.91% | +0.70% | — |
-| `2022-06-08` | 4.40 → 4.90 | 4.80 | +10 | 15 (MC, no count) | -0.37% | -0.14% | +1.89% | -4.41% | -4.73% | -2 bps |
+| `2022-06-08` | 4.40 → 4.90 | 4.80 | +10 | 37 (Bloomberg) | -0.37% | -0.14% | +1.89% | -4.41% | -4.73% | -2 bps |
 | `2022-08-05` | 4.90 → 5.40 | 5.25 | +15 | 63 economists | +0.09% | +0.44% | +0.31% | +2.55% | +3.93% | +1 bps |
 | `2016-12-07` | 6.25 → 6.25 | 6.00 | +25 | ~60 economists | -0.50% | -1.01% | -1.20% | +0.48% | -0.43% | — |
 | `2017-02-08` | 6.25 → 6.25 | 6.00 | +25 | 46 participants | +0.01% | -0.40% | +0.75% | -0.50% | -0.80% | — |
@@ -223,7 +222,6 @@ Separating cumulative windows that include Day `0` from post-announcement return
 
 Figure 6B and Appendix Table A1 show that announcement-day survey slopes remain statistically indistinct across every sensitivity check:
 
-- **Excluding the 3 unquantified Moneycontrol consensus rows (`n = 37`, `13` surprises):** Removing `2022-06-08`, `2023-10-06`, and `2024-10-09` yields virtually identical estimates (`Nifty 50 +0.21 pp`, `95% CI [-0.42, +0.84]`, `p = 0.518`; `Bank +0.01 pp`, `95% CI [-0.59, +0.61]`, `p = 0.970`).
 - **Controlling for prior 20-session market volatility (`[-20, -1]`, excluding Day `0`, `n = 40`):** Prior volatility strongly explains Day `0` Nifty 50 move size (`beta = +1.42`, `p = 0.012`), yet the surprise vs. expected move-size difference remains small and imprecise (`Nifty 50 -0.21 pp`, `95% CI [-0.69, +0.27]`, `p = 0.384`; `Nifty Bank -0.27 pp`, `95% CI [-0.85, +0.31]`, `p = 0.355`; all Holm `p = 1.000`). Signed Day `0` surprise slopes are likewise unchanged (`Nifty 50 +0.18 pp`, `95% CI [-0.47, +0.83]`, `p = 0.589`; `Nifty Bank -0.01 pp`, `95% CI [-0.58, +0.56]`, `p = 0.968`).
 - **Other survey checks:** Expanding to `n = 50` or `n = 61`, dropping unscheduled meetings (`n = 60`), substituting the `3` alternative polls (`Nifty 50 +0.15 pp`, `Bank -0.05 pp`), dropping `2020`, using `TRI`, or leaving out any single surprise all keep `p >= 0.385` for Nifty 50 and `>= 0.498` for Bank. In `2022–2026` (`n = 23`), Auto (`-1.03 pp`, `p = 0.009`) and Realty (`-1.84 pp`, `p = 0.029`) reflect the June 2025 cut rally and do not pass Holm correction (`p = 0.064` and `0.177`).
 
@@ -241,17 +239,17 @@ Separately, **retrospective 2-month MIBOR-OIS proxies** yield similar results on
 
 Five limitations govern interpretation:
 
-1. **Low statistical power:** With only `14` scheduled survey surprises (`n = 13` strictly verified median/majority) within `±25 bps`, `95%` confidence intervals span `±0.4` to `±1.4 pp`. Insignificant *p*-values do not prove zero market reaction.
-2. **Uneven sample coverage and excluded events:** Coverage drops to `1/6` in `2020` and `3/7` in `2022`, and `3` unscheduled meetings (`2020-03-27`, `2020-05-22`, `2022-05-04`) lack pre-decision polls (`3` excluded Moneycontrol polls also lack verifiable count breakdowns in accessible snippets). As Section 2.3 shows, exclusions are uneven rather than uniformly quieter on Nifty 50 Day 0 (`0.715%` included vs. `0.649%` excluded).
+1. **Low statistical power:** With only `14` scheduled survey surprises within `±25 bps`, `95%` confidence intervals span `±0.4` to `±1.4 pp`. Insignificant *p*-values do not prove zero market reaction.
+2. **Uneven sample coverage and excluded events:** Coverage drops to `1/6` in `2020` and `3/7` in `2022`, and `3` unscheduled meetings (`2020-03-27`, `2020-05-22`, `2022-05-04`) lack verified pre-decision surveys (`2020-03-27` is `unverified` behind `HTTP 403`; `2020-05-22` and `2022-05-04` are `missing`). As Section 2.3 shows, exclusions are uneven rather than uniformly quieter on Nifty 50 Day 0 (`0.715%` included vs. `0.649%` excluded).
 3. **Daily closes and unmeasured statement guidance:** Daily closes bundle policy announcements with global and domestic trading-day news. Lakdawala and Sengupta (2025) and Gupta et al. (2024) show that RBI policy path communication drives market pricing beyond headline repo moves; because we do not code statement text or intraday quotes, path shocks remain unmeasured.
 4. **Retrospective OIS horizon contamination:** Two-month MIBOR-OIS excess returns incorporate realized overnight rates across two post-meeting months and are therefore retrospective proxies rather than clean announcement-window surprises.
-5. **End-of-sample cutoff and link decay:** Post-meeting sessions for `2026-12-04` are cut off on December 4, 2026; seven recent `rbidocs` PDFs triggered bot-challenge pages (verified via `www.rbi.org.in` HTML releases), and Moneycontrol/NDTV Profit URLs returned HTTP `403` to automated scripts.
+5. **End-of-sample cutoff and link decay:** Post-meeting sessions for `2026-12-04` are cut off on December 4, 2026; seven recent `rbidocs` PDFs triggered bot-challenge pages (verified via `www.rbi.org.in` HTML releases), and `4` baseline Moneycontrol/NDTV verified links returned `HTTP 403` to automated scripts (`2016-10-04`, `2022-09-30`, `2024-02-08`, `2026-12-04`), while blocked links on `2022-06-08`, `2023-10-06`, and `2024-10-09` were verified via open syndicated mirrors.
 
 ---
 
 ## 7. Conclusion
 
-Across `40` pre-announcement poll MPC meetings from October 2016 through December 2026 (`37` strictly verified median/majority plus `3` consensus polls, tested separately), we find no statistical evidence that scheduled repo rate surprises are associated with larger announcement-day stock moves or systematic directional gains or losses on Nifty 50 or NSE sector indices—either on Day `0`, in cumulative `[0,+5]` windows, in strictly post-announcement `[+1,+5]` windows, or after controlling for prior 20-day volatility. Broad sell-offs occurred on some surprise days (`2018-10-05`, `2019-08-07`, `2016-12-07`, unscheduled `2022-05-04`) as well as expected days (`2019-06-06`), but offset across the decade, while retrospective 2-month OIS proxy links depend on off-cycle May 4, 2022 and fail Holm adjustment.
+Across `40` pre-announcement poll MPC meetings (`verified_pre_median`) from October 2016 through December 2026, we find no statistical evidence that scheduled repo rate surprises are associated with larger announcement-day stock moves or systematic directional gains or losses on Nifty 50 or NSE sector indices—either on Day `0`, in cumulative `[0,+5]` windows, in strictly post-announcement `[+1,+5]` windows, or after controlling for prior 20-day volatility. Broad sell-offs occurred on some surprise days (`2018-10-05`, `2019-08-07`, `2016-12-07`, unscheduled `2022-05-04`) as well as expected days (`2019-06-06`), but offset across the decade, while retrospective 2-month OIS proxy links depend on off-cycle May 4, 2022 and fail Holm adjustment.
 
 **AI Assistance & Verification Note:** AI coding and research assistants helped check accessible RBI and news URLs, write and revise data-audit, statistical, figure, PDF-build, and table-verification scripts, cross-check table numbers against CSV outputs, and draft plain-English text under documented rules (`METHODOLOGY.md`) and automated tests (`tests/`). The author (Abhijeet Nayak) defined the study scope, provided author attribution, directed peer-review revisions, and holds responsibility for final submission; automated tests verified internal CSV-to-manuscript consistency and accessible links, while an independent line-by-line human verification of all raw articles, scripts, and results remains required before formal journal or preprint submission. Replication scripts and preserved original SHA-256 index manifests (`data/index_manifest.csv`) are included, subject to third-party portal availability (`niftyindices.com`, `rbi.org.in`).
 
@@ -302,7 +300,6 @@ Standard errors use MacKinnon and White (1985) `HC3` covariance estimators; vola
 | Specification / Sample | *n* | Nonzero | Nifty 50 Slope (pp) [95% CI] | N50 *p* | Nifty Bank Slope (pp) [95% CI] | Bank *p* |
 |---|---:|---:|---:|---:|---:|---:|
 | **Baseline Pre-Decision Poll Sample (MPC)** | 40 | 14 | +0.19 pp [-0.44, +0.82] | 0.555 | -0.00 pp [-0.59, +0.59] | 0.999 |
-| Verified Median/Majority Only (excl. 3 MC consensus) | 37 | 13 | +0.21 pp [-0.42, +0.84] | 0.518 | +0.01 pp [-0.59, +0.61] | 0.970 |
 | Prior 20-Day Volatility Control ([-20, -1]) | 40 | 14 | +0.18 pp [-0.47, +0.83] | 0.589 | -0.01 pp [-0.58, +0.56] | 0.968 |
 | All Verified Pre-Announcement MPC | 50 | 14 | +0.19 pp [-0.42, +0.81] | 0.535 | +0.00 pp [-0.58, +0.59] | 0.987 |
 | Broad Documented MPC | 61 | 15 | +0.17 pp [-0.38, +0.72] | 0.541 | -0.13 pp [-0.71, +0.46] | 0.676 |

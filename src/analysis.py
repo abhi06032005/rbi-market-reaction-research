@@ -544,13 +544,6 @@ def run_all_analyses() -> dict[str, Any]:
     audit_summary = verify_audit_and_manifests(verify_raw_hashes=True)
 
     events_df = pd.read_csv(DATA_DIR / "audited_events.csv", dtype=str).fillna("")
-    source_audit_df = pd.read_csv(DATA_DIR / "event_source_audit.csv", dtype=str).fillna("")
-    unverified_mc_dates = set(
-        source_audit_df.loc[
-            source_audit_df["poll_statistic_type"] == "mc_consensus_unverified_count",
-            "announcement_date",
-        ]
-    )
     prices_pri = load_index_prices("PRI")
     prices_tri = load_index_prices("TRI")
 
@@ -581,13 +574,6 @@ def run_all_analyses() -> dict[str, Any]:
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_p1_5", "strict_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_p1", "strict_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "strict_pre_median_mpc", "ret_m1", "strict_mpc"),
-        summarize_abs_surprise_vs_hold(
-            ret_pri,
-            "strict_pre_median_mpc",
-            "ret_0",
-            "strict_mpc_verified_median_majority",
-            extra_filter=~ret_pri["announcement_date"].isin(unverified_mc_dates),
-        ),
         summarize_abs_surprise_vs_hold(ret_pri, "all_verified_pre_mpc", "ret_0", "all_verified_pre_mpc"),
         summarize_abs_surprise_vs_hold(ret_pri, "broad_documented_mpc", "ret_0", "broad_mpc"),
         summarize_abs_surprise_vs_hold(
@@ -648,14 +634,6 @@ def run_all_analyses() -> dict[str, Any]:
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_0_5", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mrel_p1_5", "surprise_bps", "strict_mpc"),
         regress_signed_surprise(ret_pri, "strict_pre_median_mpc", "mm_ar_0", "surprise_bps", "strict_mpc"),
-        regress_signed_surprise(
-            ret_pri,
-            "strict_pre_median_mpc",
-            "ret_0",
-            "surprise_bps",
-            "strict_mpc_verified_median_majority",
-            extra_filter=~ret_pri["announcement_date"].isin(unverified_mc_dates),
-        ),
         regress_signed_surprise(ret_pri, "all_verified_pre_mpc", "ret_0", "surprise_bps", "all_verified_pre_mpc"),
         regress_signed_surprise(ret_pri, "broad_documented_mpc", "ret_0", "surprise_bps", "broad_mpc"),
         regress_signed_surprise(

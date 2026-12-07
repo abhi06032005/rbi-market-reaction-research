@@ -15,8 +15,10 @@ def test_audit_invariants_and_manifest_pass() -> None:
     assert summary["total_events"] == 67
     assert summary["mpc_events"] == 63
     assert summary["strict_pre_median_mpc"] == 40
-    assert summary["strict_verified_median_or_majority_mpc"] == 37
-    assert summary["strict_mc_unquantified_consensus"] == 3
+    assert summary["strict_verified_median_or_majority_mpc"] == 40
+    assert summary["strict_explicit_medians"] == 5
+    assert summary["strict_majority_or_unanimous"] == 35
+    assert summary["strict_mc_unquantified_consensus"] == 0
     assert summary["strict_surprises"] == 14
     assert summary["strict_tightening"] == 8
     assert summary["strict_easing"] == 6
@@ -125,11 +127,19 @@ def test_alternative_expectations_follow_latest_poll_rule() -> None:
 
     assert set(alt.keys()) == {"2022-06-08", "2022-08-05", "2024-12-06"}
 
-    # 2022-06-08: June 6 Moneycontrol (4.80%) supersedes May 16 Reuters (4.75%)
-    assert src["2022-06-08"]["poll_publication_datetime_ist"].startswith("2022-06-06")
+    # 2022-06-08: June 7 Bloomberg median (4.80%, 37 economists) supersedes May 16 Reuters (4.75%)
+    assert src["2022-06-08"]["poll_publication_datetime_ist"].startswith("2022-06-07")
+    assert "bloomberg" in src["2022-06-08"]["expectation_source_original"].lower()
+    assert "37 economists" in src["2022-06-08"]["poll_sample_size"].lower()
     assert float(aud["2022-06-08"]["expected_repo_pct"]) == 4.8
     assert float(alt["2022-06-08"]["alternative_expected_repo_pct"]) == 4.75
     assert "earlier than moneycontrol poll" in alt["2022-06-08"]["notes"].lower()
+
+    # Verify newly confirmed 2023-10-06 and 2024-10-09 Reuters polls & timestamps
+    assert src["2023-10-06"]["poll_publication_datetime_ist"].startswith("2023-10-04")
+    assert "71 economists" in src["2023-10-06"]["verbatim_quote"]
+    assert src["2024-10-09"]["poll_publication_datetime_ist"].startswith("2024-10-07")
+    assert "76 economists" in src["2024-10-09"]["verbatim_quote"]
 
     # 2022-08-05: median (5.25%) preferred over mode (5.40%) from the same Reuters poll
     assert float(aud["2022-08-05"]["expected_repo_pct"]) == 5.25
