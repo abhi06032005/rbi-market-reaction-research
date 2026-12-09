@@ -20,7 +20,6 @@ from reportlab.platypus import (
     HRFlowable,
     Image,
     KeepTogether,
-    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -333,8 +332,6 @@ def build_pdf() -> Path:
         if ln.startswith("## "):
             heading_txt = ln[3:].strip()
             in_references = heading_txt.lower() == "references"
-            if heading_txt.startswith("Appendix B:"):
-                story.append(PageBreak())
             story.append(Paragraph(_inline_markup(heading_txt), st_h2))
             i += 1
             continue

@@ -1,0 +1,3 @@
+omitted_group,omissions,min_gap_pp,max_gap_pp,bca_excludes_zero,welch_below_05,permutation_below_05
+expected,26,-0.41488502684680845,-0.2639184963210471,25,10,0
+unexpected,12,-0.44040187257132174,-0.3485657549487407,12,3,0

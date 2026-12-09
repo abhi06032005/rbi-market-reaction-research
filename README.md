@@ -15,7 +15,7 @@ The original analysis contains 14 surprises (8 tightening and 6 easing) and 26 e
 - [Source verification ledger](SOURCE_VERIFICATION.csv)
 - [Reproducibility report and statistical checks](REPRODUCIBILITY_REPORT.md)
 - [Manuscript source](paper/manuscript.md) and [audit PDF](paper/manuscript.pdf)
-- [Main analysis and April 8 side by side](results/tables/nifty50_baseline_and_april8.csv)
+- [Main analysis and April 8 side by side](results/tables/nifty50_baseline_and_april8.csv) · [Summary of all 38 single-meeting omissions](results/tables/nifty50_leave_one_out_summary.csv)
 - [Independent sensitivity table](results/tables/independent_sensitivity.csv) and [return reconciliation](results/tables/independent_return_reconciliation.csv)
 
 ## Reproduce with permitted local histories
@@ -28,7 +28,7 @@ uv pip sync --python .venv\Scripts\python.exe requirements.txt
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-For the independent audit, place the permitted normalized histories under `data/raw_indices` using the filenames in `data/index_manifest.csv`. Each available file must match the preserved SHA-256. Include the Nifty 50 history of each return type being checked. This command accepts a partial set and reports missing files. Its output includes event-level influence results for local review.
+To reproduce the main analysis and its April 8 sensitivity, place the permitted normalized histories under `data/raw_indices` using the filenames in `data/index_manifest.csv`. Each available file must match the preserved SHA-256. Include the Nifty 50 history of each return type being checked. This command accepts a partial set and reports missing files. Its output includes event-level influence results for local review.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.independent_audit --output .\audit-local
@@ -45,6 +45,7 @@ To refresh the independent audit tables and figure from local histories:
 
 ```powershell
 Copy-Item .\audit-local\nifty50_baseline_and_april8.csv .\results\tables\nifty50_baseline_and_april8.csv
+Copy-Item .\audit-local\nifty50_leave_one_out_summary.csv .\results\tables\nifty50_leave_one_out_summary.csv
 Copy-Item .\audit-local\sensitivity.csv .\results\tables\independent_sensitivity.csv
 Copy-Item .\audit-local\return_reconciliation.csv .\results\tables\independent_return_reconciliation.csv
 Copy-Item .\audit-local\nifty50_day0_sensitivity.png .\results\figures\nifty50_day0_sensitivity.png

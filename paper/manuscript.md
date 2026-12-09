@@ -23,7 +23,7 @@ Central bank interest rate decisions attract close market attention. In the Unit
 
 Evidence from India suggests modest, context-dependent equity responses. For 2004–2014, Prabu, Bhattacharyya, and Ray (2016) found a weak overall link between unexpected RBI rate decisions and broad equity returns, while Prabu, Bhattacharyya, and Ray (2020) observed clearer announcement-day sensitivity in banking and real estate than in IT, metals, consumer staples, or pharmaceuticals. More recently, Khuntia and Hiremath (2019) reported that Indian stocks respond to unexpected scheduled announcements and unscheduled announcements. Lakdawala and Sengupta (2025) constructed high-frequency target and path (communication) shocks for RBI meetings using Overnight Indexed Swap (OIS) data and narrative analysis, finding that Indian bond and stock responses vary across governor regimes. Gupta et al. (2024) similarly reported that Indian equities respond primarily to changes in future policy expectations rather than headline rate changes alone.
 
-India's six-member Monetary Policy Committee (MPC) announced 63 repo rate decisions from October 2016 through December 2026. Rather than claiming a new econometric method, this study extends earlier research by pairing a documented decade of poll-based repo expectations with National Stock Exchange (`niftyindices.com`) closing history for **Nifty 50** and eight sector indices (`Bank`, `IT`, `Auto`, `Pharma`, `Realty`, `FMCG`, `Metal`, and `PSU Bank`). News articles published after a decision cannot establish advance expectations. Free index feeds can differ from official closing histories, and retrospective swap values incorporate later information.
+India's six-member Monetary Policy Committee (MPC) announced 63 repo-rate decisions from October 2016 through December 2026. We pair verified economist polls with daily Nifty 50 and sector index closes. The audit tracks which expectations were public before each decision and preserves the original estimates for comparison.
 
 Keeping economist polls strictly separate from retrospective market swap proxies, we ask three observational questions:
 
@@ -43,15 +43,15 @@ The trading session was mapped using the decision date and the best time in the 
 
 ### 2.2 Rechecking Economist Polls and Retrospective OIS Proxies
 
+The main sample contains all 38 meetings with a verified RBI decision and a verified poll published before the decision. It includes April 8, 2026. Eligibility depends on source verification and publication timing. Two of the 40 original poll observations did not meet this standard. The October 5, 2018 poll reported 35 of 64 expecting a hike without establishing that the median was a 25 bp hike. The August 6, 2020 report gave an approximate majority for a cut without an exact sample size, and contemporaneous polls disagreed. Both appear in the original comparison in Appendix B. The evidence ledger records source and timing checks.
+
 The December 7, 2026 freeze (`data/event_source_audit.csv`, `data/exclusions.csv`) classified all `63` MPC decisions using `audit_status` labels in the CSV files into five groups:
 
-- **Verified pre-decision poll baseline (`verified_pre_median`, `n = 40`):** Latest accessible pre-announcement Reuters, Bloomberg, or Moneycontrol report establishing an explicit median (`5`) or strict `>50%` majority/unanimous count (`35`). Across these `40` meetings, `14` differed from the RBI decision (`8` tightening and `6` easing) and `26` matched forecasts (`19` rate holds and `7` expected rate cuts or hikes).
+- **Original pre-decision poll sample (`verified_pre_median`, `n = 40`):** Latest accessible pre-announcement Reuters, Bloomberg, or Moneycontrol report establishing an explicit median (`5`) or a reported majority (`35`) under the original classification. Across these `40` meetings, `14` differed from the RBI decision (`8` tightening and `6` easing) and `26` matched forecasts (`19` rate holds and `7` expected rate cuts or hikes).
 - **Other verified pre-announcement sources (`verified_pre_other`, `n = 10`):** Early prior-round surveys (`2019-10-04`), single-bank research notes (`2020-02-06`), and pre-meeting qualitative previews or polls lacking a directly verified breakdown.
 - **Retrospective recaps only (`retrospective_only`, `n = 9`):** Articles published or rewritten after the announcement.
 - **Blocked / unverified links (`unverified`, `n = 2`):** Links returning `HTTP 403` access errors without an open pre-meeting mirror (`2020-03-27` emergency cut and `2020-12-04`; an inaccessible KELO link on `2022-08-05` was replaced by an Economic Times mirror, and blocked links on `2022-06-08`, `2023-10-06`, and `2024-10-09` were verified via open syndicated mirrors).
 - **Unscheduled meetings lacking surveys (`missing`, `n = 2`):** Inter-meeting announcements on `2020-05-22` and `2022-05-04` with no pre-meeting poll.
-
-**Independent poll check.** We retained 38 rows with published evidence for the meeting-specific median and pre-decision availability. The October 5, 2018 report gives 35 of 64 expecting a hike, with no breakdown establishing that the median hike was 25 bps. The August 6, 2020 report gives an approximate majority for a cut but no exact sample size, and contemporaneous polls disagreed. Both stay in the frozen analysis and are excluded from the source-qualified baseline. The evidence ledger records any precision limits for the retained rows.
 
 **Selected cases.** The June 2022 Bloomberg poll reported a median of 4.80% across 37 economists. In the October 2023 Reuters poll, 70 of 71 expected 6.50%. The October 2024 Reuters poll reported 63 of 76 economists expecting 6.50%. Moneycontrol's September 2022 poll was first published at 14:08 IST and updated at 19:42 IST on September 28. Both times were before the September 30 decision. All 20 respondents forecast a 50 bp hike.
 
@@ -62,7 +62,7 @@ The December 7, 2026 freeze (`data/event_source_audit.csv`, `data/exclusions.csv
 | **All Checked Economist-Poll Events** (`2016-02` to `2026-12`) | **67** | **15** | **50** | **2** |
 | Pre-MPC Context (`pre_MPC`, `2016-02` to `2016-08`) | 4 | 0 | 4 | 0 |
 | **MPC Era Economist Polls (`2016-10` to `2026-12`) Total** | **63** | **15** | **46** | **2** |
-| — Verified Pre-Poll Baseline (`verified_pre_median`: `5` med., `35` maj.) | **40** | **14** (8 tight, 6 ease) | **26** (19 holds, 7 changes) | **0** |
+| — Original Pre-Decision Poll Sample (`verified_pre_median`: `5` med., `35` maj.) | **40** | **14** (8 tight, 6 ease) | **26** (19 holds, 7 changes) | **0** |
 | — Other Verified Pre-Announcement (`verified_pre_other`) | 10 | 0 | 10 | 0 |
 | — All Verified Pre-Announcement MPC (`all_verified_pre_mpc`) | 50 | 14 | 36 | 0 |
 | — Post-Announcement Recap Only (`retrospective_only`) | 9 | 0 | 9 | 0 |
@@ -75,16 +75,14 @@ The December 7, 2026 freeze (`data/event_source_audit.csv`, `data/exclusions.csv
 *Table 1. Audit classification of all 67 announcements and separate retrospective 2-month OIS proxy samples (Bulletin Table 1 also includes `2016-08-09` pre-MPC, making 41 total rows; all 19 Box III.2 rows match Bulletin Table 1). Market OIS proxies are never pooled with economist polls.*
 
 ![Official RBI Repo Rate Path and Surprises](../results/figures/fig1_event_timeline.png)  
-*Figure 1. Official RBI repo rate path (Panel A) and economist-survey surprises in basis points (Panel B), 2016–2026.*
-
-The coverage and historical result tables below describe the original 40-poll sample unless a row explicitly gives an independent specification.
+*Figure 1. Official RBI repo rate path (Panel A) and survey surprises in the original ledger in basis points (Panel B), 2016–2026.*
 
 ### 2.3 Selection Bias: Annual Coverage and Included vs. Excluded Meetings
 
-Inclusion in the `40`-meeting baseline varies sharply across years (Figure 2, Table 2). While `2016` (`2/2`), `2024` (`6/6`), `2025` (`5/6`), and `2026` (`6/6`) achieve near-complete coverage (`17` of `18` meetings in `2024–2026`), only `1` of `6` meetings in `2020` (`16.7%`) and `3` of `7` in `2022` (`42.9%`) had verifiable pre-decision polls—so COVID-era policy shifts and post-pandemic tightening pivots are underrepresented.
+The main sample covers 38 of 63 decisions. It contains no meetings in 2020 and three of seven in 2022, compared with 17 of 18 from 2024 through 2026. Figure 2 and Table 2 show how coverage varied in the original 40-meeting comparison. The main and original samples have different included-versus-excluded return comparisons, reported in Section 4.2.
 
 ![Audit Status and Surprise Distribution](../results/figures/fig2_surprise_and_audit_coverage.png)  
-*Figure 2. Audit classification across all 67 events (Panel A) and baseline surprise distribution (`n=40`, Panel B).*
+*Figure 2. Audit classification across all 67 events (Panel A) and the original poll sample’s surprise distribution (`n=40`, Panel B).*
 
 Comparing the `40` included and `23` excluded MPC meetings directly (`results/tables/selection_bias_comparison.csv`) shows why excluding `23` meetings does **not** simply create a uniformly calmer sample:
 - On **Nifty 50 Day 0**, average absolute returns were actually **higher** in the `40` included meetings (**`0.715%`**, median `0.569%`, SD `0.777%`) than in the `23` excluded meetings (**`0.649%`**, median `0.456%`, SD `0.545%`; difference `+0.07 pp`, Welch `p = 0.696`), with mean signed returns of `+0.18%` vs. `-0.05%`.
@@ -106,11 +104,11 @@ Comparing the `40` included and `23` excluded MPC meetings directly (`results/ta
 | `2026` | 6 | 6 | 0 | 100.0% | 1 | 2 | 0 | 0 |
 | **Total** | **63** | **40** | **23** | **63.5%** | **14** | **15** | **8** | **3** |
 
-*Table 2. Annual MPC poll coverage (2016–2026) comparing all 63 announcements against the 40 baseline and 23 excluded meetings. Average Nifty 50 Day 0 absolute returns are `0.715%` (`n=40` included) versus `0.649%` (`n=23` excluded: `0.585%` across 20 scheduled exclusions, `1.082%` across 3 unscheduled exclusions).*
+*Table 2. Annual MPC poll coverage (2016–2026) comparing all 63 announcements with the 40 included and 23 excluded meetings in the original comparison. Average Nifty 50 Day 0 absolute returns are `0.715%` (`n=40` included) versus `0.649%` (`n=23` excluded: `0.585%` across 20 scheduled exclusions, `1.082%` across 3 unscheduled exclusions).*
 
 ### 2.4 Official NSE Stock Index Data
 
-The original study used daily closing levels from `niftyindices.com` (`2015-07-01` to `2026-12-04`, `2,832` trading sessions each, identical recorded calendars) for **Nifty 50**, seven core sectors (**Bank, IT, Auto, Pharma, Realty, FMCG, Metal**), and **Nifty PSU Bank**, in both price-only (`PRI`) and total-return (`TRI`) versions. Eleven normalized series fetched during the audit matched the committed SHA-256 values. Written permission for automated collection or redistribution was not established, so collection was stopped. Seven series still require permitted histories for an independent replication. Boundaries and permissions are detailed in the reproducibility report. Because index prices end on December 4, 2026, the December 4, 2026 `+25 bps` surprise has Day `-1` and Day `0` closes (`n = 40`) while its post-meeting windows are cut off (`n = 39`: `7` tightening, `6` easing).
+The original study used daily closing levels from `niftyindices.com` (`2015-07-01` to `2026-12-04`, `2,832` trading sessions each, identical recorded calendars) for **Nifty 50**, seven core sectors (**Bank, IT, Auto, Pharma, Realty, FMCG, Metal**), and **Nifty PSU Bank**, in both price-only (`PRI`) and total-return (`TRI`) versions. Eleven normalized series fetched during the audit matched the committed SHA-256 values. Written permission for automated collection or redistribution was not established, so collection was stopped. Seven series still require permitted histories for an independent replication. Boundaries and permissions are detailed in the reproducibility report. The December 4, 2026 surprise is included for Day −1 and Day 0. The price series end at its announcement-day close, leaving 37 verified meetings for later windows.
 
 ---
 
@@ -122,8 +120,8 @@ Full formulas appear in **Appendix A**. In brief, our empirical design has four 
 
 1. **Surprise in basis points (`bps`):** $\text{Surprise}_t = 100 \times (\text{actual rate} - \text{expected rate})$, computed via exact decimal arithmetic. Positive values mean tighter-than-expected policy.
 2. **Return windows (cumulative vs. strictly post-Day-0):** Day `0` return `R_0` measures the percentage close-to-close change from Day `-1` to Day `0`. Cumulative multi-day windows `[0,+1]` (`2` sessions) and `[0,+5]` (`6` sessions) compound returns from `Day -1` close and therefore **include** Day `0`. To examine continuation or reversal strictly *after* announcement day, we separately measure `Day +1` (`Day 0` close to `Day +1` close) and **`[+1,+5]`** (`5` sessions from `Day 0` close to `Day +5` close). No `[0,+5]` window overlapped another MPC meeting. We also compute sector returns minus Nifty 50 (`market-relative`) and OLS market-model residuals estimated over `[-120, -21]`.
-3. **Move-size tests (`RQ1`):** Comparing Day `0` `|R_0|` across `14` unexpected and `26` expected meetings (plus `1,975` non-event sessions), we report mean differences in **percentage points (`pp`)**, `95% BCa` bootstrap intervals (`seed = 20261207`, `10,000` event draws, using two-sample Efron Eq. 15.36 jackknife weighting validated against `scipy.stats.bootstrap`), **two-sided permutation *p*-values**, and **Welch's *t*-test *p*-values** allowing unequal variance. Note that permutation shuffling relies on **exchangeability**: under the null hypothesis, surprise and expected labels are assumed interchangeable across meetings, which can be strained if surprises cluster during unusually volatile macro episodes.
-4. **Return slopes, volatility controls, and multiplicity (`RQ2` & `RQ3`):** Using OLS with `HC3` small-sample robust standard errors, we estimate announcement-day associations per `+25 bps` (`pp`, `95% CI`). As an added check, we control for **prior 20-session Nifty 50 realized volatility (`[-20, -1]`)**, strictly excluding Day `0`. The independent sensitivity also reports HC3 inference using a Student t reference with residual degrees of freedom. Holm-Bonferroni adjustment in the original analysis is applied across the `7` core sectors (`PSU Bank` and multi-day windows remain exploratory). Throughout, wide CIs and high *p*-values are **not** interpreted as proof of zero effect.
+3. **Move-size tests.** We subtract the mean absolute Day 0 Nifty 50 return for the 26 expected decisions from the mean for the 12 unexpected decisions. We report the gap in percentage points with a 95% bias-corrected and accelerated (BCa) bootstrap interval, a two-sided Welch test and a two-sided permutation test. Bootstrap and permutation calculations use 10,000 draws and seed 20261207. The permutation test assumes exchangeability, meaning that the two labels could be shuffled under its null. We apply the same methods to the April 8 sensitivity and to each single-meeting omission. The main estimate uses all 38 meetings.
+4. **Return slopes, volatility controls, and multiplicity (`RQ2` & `RQ3`):** Using OLS with `HC3` small-sample robust standard errors, we estimate announcement-day associations per `+25 bps` (`pp`, `95% CI`). As an added check, we control for **prior 20-session Nifty 50 realized volatility (`[-20, -1]`)**, strictly excluding Day `0`. Inference for the 38-meeting sample uses a Student t reference with residual degrees of freedom. Holm-Bonferroni adjustment in the original analysis is applied across the `7` core sectors (`PSU Bank` and multi-day windows remain exploratory). Throughout, wide CIs and high *p*-values are **not** interpreted as proof of zero effect.
 
 ### 3.2 Actual Deviations from Initial Plan (`METHODOLOGY.md`)
 
@@ -139,9 +137,7 @@ Four practical deviations from `METHODOLOGY.md` are documented transparently:
 
 ### 4.1 Main Analysis and April 8 Sensitivity
 
-The main analysis retains all 38 verified poll meetings, including April 8, 2026. The separate sensitivity omits that meeting alone because a two-week US–Iran ceasefire coincided with the RBI decision. The repo rate stayed at 5.25%, as expected. Reuters reported that oil prices fell, Asian equities rallied and the Nifty 50 was up 3.45% at 10:11 IST. The U.S. presidential statement and European Council statement corroborate the ceasefire announcement. Associated Press independently reported lower oil prices and an Asian rally. NDTV Profit reported the Nifty 50 up as much as 3.5% at 09:15 IST and the RBI decision at 10:00 IST. India’s Department of Investment and Public Asset Management records closes of 23,123.65 and 23,997.35, a 3.78% increase. The timing identifies the ceasefire news as a potential confounder. Daily closes cannot establish how much of the move came from the ceasefire, the RBI announcement or other news.
-
-[Reuters](https://www.marketscreener.com/news/indian-shares-hold-gains-after-rbi-rate-pause-iran-ceasefire-lifts-sentiment-ce7e50dada81f02d) | [RBI resolution](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62514) | [U.S. statement](https://www.govinfo.gov/content/pkg/DCPD-202600236/html/DCPD-202600236.htm) | [European Council statement](https://www.consilium.europa.eu/en/press/press-releases/2026/04/08/leaders-statement-on-the-two-week-ceasefire-concluded-between-the-united-states-and-iran/) | [Associated Press](https://halifax.citynews.ca/2026/04/08/asian-benchmarks-jump-after-oil-prices-sink-in-response-to-the-iran-ceasefire/) | [NDTV Profit](https://www.ndtvprofit.com/markets/stock-market-live-updates-share-market-news-today-sensex-nifty-gift-nifty-us-iran-ceasefire-impact-q4-updates-rbi-mpc-rate-decision-fno-11326010) | [April 7 close](https://dipam.gov.in/resources/pdf/publication/Market_Monitor-07.04.2026.pdf) | [April 8 close](https://dipam.gov.in/dipam_docs/mrktMnitr/Market_Monitor-09.04.2026.pdf)
+The main analysis includes all 38 verified meetings, including April 8, 2026. The separate April 8 sensitivity tests how much the result depends on one session with major concurrent news.
 
 | Nifty 50, announcement day | Main analysis | Sensitivity excluding April 8 |
 |---|---:|---:|
@@ -154,16 +150,22 @@ The main analysis retains all 38 verified poll meetings, including April 8, 2026
 | Welch p-value, two-sided | 0.051 | 0.089 |
 | Permutation p-value, two-sided | 0.127 | 0.140 |
 
-*Table S1. Nifty 50 announcement-day absolute returns. The difference is in percentage points (pp). Both columns use the same estimation and testing methods.*
+*Table 3. Nifty 50 announcement-day absolute returns. The difference is in percentage points (pp). Both columns use the same estimation and testing methods.*
 
-April 8 was an expected decision with a large return. Omitting it lowers the expected group’s mean from 0.780% to 0.660% and leaves the unexpected group’s mean unchanged. The estimated gap moves 0.120 pp toward zero. The bias-corrected and accelerated (BCa) bootstrap resamples observations within each group. Changing the expected group changes the center and shape of that resampling distribution. The interval narrows and its upper bound crosses zero.
+On April 8, 2026, the RBI held its repo rate at 5.25%, as expected. Reuters reported a two-week US–Iran ceasefire, falling oil prices, rising Asian equities and a 3.45% Nifty 50 gain as of 10:11 IST. Official U.S. and European Council statements corroborate the ceasefire. Associated Press independently reported the oil and Asian equity moves. Moneycontrol reported lower oil futures at 08:18 IST. NDTV Profit reported that the Nifty 50 was up as much as 3.5% at 09:15 IST and recorded the RBI decision at 10:00 IST. The April 8 Government of India market monitor confirms the prior close of 23,123.65 and the new close of 23,997.35 (+3.78%). The ceasefire is a potential confounder. The timing and the daily returns cannot establish what caused the observed equity move.
 
-Welch’s test estimates uncertainty using the variance of each group. The permutation test shuffles group labels and assumes they are exchangeable under the null. Neither test is the direct counterpart of the BCa interval, so their 5% decisions can differ. The full-sample Welch p-value is just above 0.05. Both tests remain above 0.05 in the sensitivity. Taken together, these checks show how much a large return on one day can affect a daily comparison. They provide no basis for attributing the day’s return exclusively to monetary policy.
+[Reuters](https://www.marketscreener.com/news/indian-shares-hold-gains-after-rbi-rate-pause-iran-ceasefire-lifts-sentiment-ce7e50dada81f02d) | [RBI resolution](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62514) | [U.S. statement](https://www.govinfo.gov/content/pkg/DCPD-202600236/html/DCPD-202600236.htm) | [European Council statement](https://www.consilium.europa.eu/en/press/press-releases/2026/04/08/leaders-statement-on-the-two-week-ceasefire-concluded-between-the-united-states-and-iran/) | [Associated Press](https://halifax.citynews.ca/2026/04/08/asian-benchmarks-jump-after-oil-prices-sink-in-response-to-the-iran-ceasefire/) | [NDTV Profit](https://www.ndtvprofit.com/markets/stock-market-live-updates-share-market-news-today-sensex-nifty-gift-nifty-us-iran-ceasefire-impact-q4-updates-rbi-mpc-rate-decision-fno-11326010) | [Moneycontrol pre-open coverage](https://www.moneycontrol.com/news/business/markets/gift-nifty-jumps-3-on-us-iran-ceasefire-signals-strong-opening-for-sensex-nifty50-13882978.html) | [April 8 Government of India market monitor](https://dipam.gov.in/dipam_docs/mrktMnitr/Market_Monitor-08.04.2026.pdf)
 
-We reran the comparison after omitting each of the 26 expected and each of the 12 unexpected meetings in turn. April 8 moved the gap most toward zero. Omitting June 6, 2025, an unexpected decision, moved it most away from zero, to −0.440 pp. All 38 meetings remain in the main estimate. The omission checks measure influence without selecting a sample by its p-value.
+April 8 was an expected decision with a large return. Omitting it lowers the expected group’s mean from 0.780% to 0.660% and leaves the unexpected group’s mean unchanged. The estimated gap moves 0.120 pp toward zero. The bias-corrected and accelerated (BCa) bootstrap resamples observations within each group. Changing the expected group changes the center and shape of that resampling distribution. The expected group also becomes less variable. The interval narrows, and the smaller gap puts its upper bound just above zero.
+
+Welch’s test estimates uncertainty using the variance of each group. The permutation test shuffles group labels and assumes they are exchangeable under the null. Neither test is the direct counterpart of the BCa interval, so their 5% decisions can differ. In the main analysis, Welch is close to 0.05 and the permutation p-value is higher. Both p-values remain above 0.05 in the April 8 sensitivity. Taken together, these checks show how much a large return on one day can affect a daily comparison. They provide no basis for attributing the day’s return exclusively to monetary policy.
+
+We recalculated the gap, BCa interval and both p-values after omitting each expected and each unexpected meeting in turn. The gap ranged from −0.440 pp (omitting the unexpected decision on June 6, 2025) to −0.264 pp (omitting the expected decision on April 8, 2026). April 8 was the only omission that moved the BCa interval across zero. Welch p-values fell below 0.05 in 13 of 38 checks, while all permutation p-values remained above 0.05. These overlapping samples show the influence of individual meetings. All 38 verified meetings remain in the main estimate.
 
 ![Nifty 50 main estimate and April 8 sensitivity](../results/figures/nifty50_day0_sensitivity.png)
-*Figure S1. Mean absolute return differences with 95% BCa intervals. The first two rows show the main analysis and the April 8 sensitivity.*
+*Figure 3. Differences in mean absolute return with 95% BCa intervals. A negative gap means smaller moves on unexpected-decision days. The first two rows compare the complete verified sample with the April 8 omission. The remaining rows show other comparisons.*
+
+### 4.2 Other Results for the Verified Sample
 
 In the main sample, the signed Nifty 50 slope was −0.15 pp per +25 bps (HC3 Student t p = 0.358). The Nifty Bank absolute-return gap was −0.30 pp (BCa interval [−1.01, +0.12] pp).
 
@@ -171,119 +173,21 @@ The non-event Nifty 50 benchmark is 0.663% across 1,975 sessions, which include 
 
 The signed Day −1 slope in the 38-meeting sample is −0.57 pp per +25 bps (HC3 Student t p = 0.0003, exploratory). It may reflect anticipation, common news, sample selection or influential events. The prior-day association and the changes in signed estimates across samples weaken an announcement-based interpretation. Cumulative Day 0 through Day +5 and post-announcement Days +1 through +5 have 37 complete source-qualified events. The signed slopes in those windows were +0.58 and +0.74 pp per +25 bps (p = 0.377 and 0.216). Hours and calendar completeness still need review before submission.
 
-The following results describe the original 40-meeting sample and its wider sensitivity samples.
-
-### 4.2 Size of Announcement-Day Moves (`RQ1`)
-
-Table 3 and Figure 3 summarize Day `0` absolute returns (`|R_0|`). Across **eight of the nine indices**, average absolute moves were slightly smaller on unexpected days than on expected days; **Nifty Auto** was the sole exception (`1.08%` vs. `1.07%`, difference **`+0.02 pp`**, `95% BCa CI [-0.76, +0.60] pp`, permutation `p = 0.971`, Welch `p = 0.959`).
-
-On **Nifty 50**, average Day `0` movement was `0.59%` on unexpected days versus `0.78%` on expected days (difference **`-0.19 pp`**, `95% CI [-0.61, +0.33] pp`, permutation `p = 0.494`, Welch `p = 0.452`), near non-event sessions (`0.66%`). On **Nifty Bank**, averages were `0.71%` vs. `0.95%` (difference **`-0.24 pp`**, `95% CI [-0.92, +0.18] pp`, permutation `p = 0.518`, Welch `p = 0.376`). Every Holm-adjusted *p*-value across core sectors equals `1.000`, and wide confidence intervals leaving `±0.4` to `±0.9 pp` shifts plausible mean these data cannot rule out modest differences. Notable swings also occurred on expected days, including `+3.78%` on `2026-04-08` (`Bank +5.67%`) and a Nifty 50 decline on `2019-06-06` (`Nifty 50 -1.48%`).
-
-| Index | Unexpected Mean (Med.) [n=14] | Expected Mean (Med.) [n=26] | Non-Event Mean [n=1975] | Diff (U - E) (pp) | 95% BCa CI (pp) | Perm *p* | Welch *p* | Holm *p* |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Nifty 50** (Market) | 0.59% (0.36%) | 0.78% (0.60%) | 0.66% | -0.19 pp | [-0.61, +0.33] | 0.494 | 0.452 | — |
-| **Nifty Bank** | 0.71% (0.53%) | 0.95% (0.54%) | 0.87% | -0.24 pp | [-0.92, +0.18] | 0.518 | 0.376 | 1.000 |
-| **Nifty IT** | 0.81% (0.69%) | 1.05% (0.82%) | 0.93% | -0.24 pp | [-0.65, +0.16] | 0.327 | 0.264 | 1.000 |
-| **Nifty Auto** | 1.08% (0.79%) | 1.07% (0.76%) | 0.94% | +0.02 pp | [-0.76, +0.60] | 0.971 | 0.959 | 1.000 |
-| **Nifty Pharma** | 0.81% (0.77%) | 0.83% (0.70%) | 0.85% | -0.02 pp | [-0.38, +0.40] | 0.935 | 0.933 | 1.000 |
-| **Nifty Realty** | 1.37% (1.15%) | 1.40% (1.15%) | 1.33% | -0.03 pp | [-0.86, +0.82] | 0.951 | 0.947 | 1.000 |
-| **Nifty FMCG** | 0.74% (0.66%) | 0.79% (0.60%) | 0.70% | -0.04 pp | [-0.39, +0.44] | 0.845 | 0.841 | 1.000 |
-| **Nifty Metal** | 1.22% (0.99%) | 1.32% (1.18%) | 1.25% | -0.10 pp | [-0.71, +0.58] | 0.763 | 0.769 | 1.000 |
-| *Nifty PSU Bank* | 1.46% (1.16%) | 1.51% (1.15%) | 1.42% | -0.04 pp | [-0.86, +0.77] | 0.923 | 0.921 | — |
-
-*Table 3. Day 0 absolute returns across unexpected decisions (`n=14`), expected decisions (`n=26`), and non-event sessions (`n=1,975`), with differences and confidence intervals in percentage points (`pp`).*
-
-![Absolute Returns Comparison](../results/figures/fig3_abs_returns_vs_hold_and_nonevent.png)  
-*Figure 3. Average Day 0 absolute returns across indices with individual meeting points overlaid.*
-
-### 4.3 Direction of Announcement-Day Returns (`RQ2`)
-
-Table 4 and Figure 4 list all `14` baseline surprises plus the `2` unscheduled meetings lacking polls. Individual-meeting announcement-day associations varied sharply across episodes: June 6, 2025 (`-25 bps`) coincided with broad gains (`Nifty 50 +1.02%`, `Realty +4.68%`), whereas October 5, 2018 (`-25 bps`) coincided with losses across 8 of 9 indices (`Nifty 50 -2.67%`, `Realty -2.73%`) and August 7, 2019 (`-10 bps`) saw losses in 7 of 9 (`Nifty 50 -0.85%`). Tightening surprises in June 2018 (`+0.86%`) and August 2020 (`+0.89%`) accompanied gains, while December 2016 (`+25 bps`) accompanied declines in 7 of 9 indices (`-0.50%`).
-
-| Date | Prev → Act (%) | Exp (%) | Surp (bps) | Poll Sample | Nifty 50 R0 | Bank R0 | Realty R0 | Nifty 50 [0,+5] | Bank [0,+5] | Proxy OIS (Box III.2) |
-|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|
-| `2016-10-04` | 6.50 → 6.25 | 6.50 | -25 | 44 analysts | +0.36% | +0.43% | +0.38% | -1.89% | -3.24% | — |
-| `2018-10-05` | 6.50 → 6.50 | 6.75 | -25 | 64 economists | -2.67% | -1.51% | -2.73% | -1.20% | +2.32% | — |
-| `2019-02-07` | 6.50 → 6.25 | 6.50 | -25 | 65 economists | +0.06% | -0.06% | -0.07% | -2.86% | -1.58% | — |
-| `2023-04-06` | 6.50 → 6.50 | 6.75 | -25 | 62 economists | +0.24% | +0.10% | +2.84% | +0.85% | +3.08% | — |
-| `2025-06-06` | 6.00 → 5.50 | 5.75 | -25 | 61 economists | +1.02% | +1.47% | +4.68% | -0.13% | -0.42% | — |
-| `2019-08-07` | 5.75 → 5.40 | 5.50 | -10 | 66 economists | -0.85% | -1.14% | -1.43% | +0.91% | +0.70% | — |
-| `2022-06-08` | 4.40 → 4.90 | 4.80 | +10 | 37 (Bloomberg) | -0.37% | -0.14% | +1.89% | -4.41% | -4.73% | -2 bps |
-| `2022-08-05` | 4.90 → 5.40 | 5.25 | +15 | 63 economists | +0.09% | +0.44% | +0.31% | +2.55% | +3.93% | +1 bps |
-| `2016-12-07` | 6.25 → 6.25 | 6.00 | +25 | ~60 economists | -0.50% | -1.01% | -1.20% | +0.48% | -0.43% | — |
-| `2017-02-08` | 6.25 → 6.25 | 6.00 | +25 | 46 participants | +0.01% | -0.40% | +0.75% | -0.50% | -0.80% | — |
-| `2018-06-06` | 6.00 → 6.25 | 6.00 | +25 | 56 economists | +0.86% | +0.44% | +1.51% | +2.49% | +1.49% | — |
-| `2019-12-05` | 5.15 → 5.15 | 4.90 | +25 | >70 economists | -0.21% | -0.83% | +0.18% | -0.59% | -0.98% | — |
-| `2020-08-06` | 4.00 → 4.00 | 3.75 | +25 | ~2/3 Reuters | +0.89% | +0.62% | +1.09% | +1.79% | +3.19% | +7 bps |
-| `2026-12-04` | 5.50 → 6.00 | 5.75 | +25 | 61 economists | +0.20% | +1.33% | +0.10% | cut off | cut off | — |
-| *Unscheduled:* | | | | | | | | | | |
-| `2020-05-22` | 4.40 → 4.00 | — | *missing* | — | -0.74% | -2.57% | -1.18% | +7.91% | +12.54% | 0 bps |
-| `2022-05-04` | 4.00 → 4.40 | — | *missing* | — | -2.29% | -2.49% | -3.27% | -5.28% | -4.07% | +40 bps |
-
-*Table 4. Individual event returns across all 14 baseline poll surprises (`8` tightening, `6` easing) and 2 unscheduled meetings lacking polls. `[0,+5]` reports cumulative six-session returns including Day 0 (`2026-12-04` is cut off by the December 4 data limit); rightmost column shows retrospective Box III.2 2-month OIS proxies.*
-
-![Sector Returns Heatmap](../results/figures/fig4_sector_return_heatmap.png)  
-*Figure 4. Day 0 returns (%) across all nine indices for each surprise meeting.*
-
-Linear HC3 regressions show no statistically reliable Day `0` association across any index (Table 5 and Figure 5). On **Nifty 50**, a `+25 bps` surprise carries a slope of **`+0.19 pp`** (`95% CI [-0.44, +0.82] pp`, `p = 0.555`, $R^2 = 0.010$). On **Nifty Bank**, the slope is **`-0.00 pp`** (`95% CI [-0.59, +0.59] pp`, `p = 0.999`). Sector returns minus Nifty 50 show small negative slopes in Pharma (`-0.51 pp`, `p = 0.072`), Realty (`-0.40 pp`), Auto (`-0.20 pp`), and Bank (`-0.19 pp`), with all Holm-adjusted *p*-values `>= 0.504` (Appendix Table A2).
-
-| Index | Slope / +25 bps (pp) | HC3 95% CI (pp) | HC3 *p* | Holm *p* | $R^2$ |
-|---|---:|---:|---:|---:|---:|
-| **Nifty 50** | +0.19 pp | [-0.44, +0.82] | 0.555 | — | 0.010 |
-| **Nifty Bank** | -0.00 pp | [-0.59, +0.59] | 0.999 | 1.000 | 0.000 |
-| **Nifty IT** | +0.31 pp | [-0.23, +0.84] | 0.259 | 1.000 | 0.020 |
-| **Nifty Auto** | -0.03 pp | [-0.95, +0.89] | 0.950 | 1.000 | 0.000 |
-| **Nifty Pharma** | -0.30 pp | [-0.96, +0.35] | 0.363 | 1.000 | 0.027 |
-| **Nifty Realty** | -0.19 pp | [-1.40, +1.03] | 0.763 | 1.000 | 0.003 |
-| **Nifty FMCG** | +0.35 pp | [-0.29, +0.98] | 0.286 | 1.000 | 0.035 |
-| **Nifty Metal** | +0.17 pp | [-0.89, +1.23] | 0.754 | 1.000 | 0.003 |
-| *Nifty PSU Bank* | +0.31 pp | [-0.93, +1.55] | 0.628 | — | 0.007 |
-
-*Table 5. Day 0 HC3 linear regression slopes in percentage points (`pp`) per +25 bps economist-poll surprise (`n = 40`).*
-
-![Signed Surprise Scatter Plots](../results/figures/fig5_surprise_scatter_hc3.png)  
-*Figure 5. Day 0 returns vs. surprise size for Nifty 50 and Nifty Bank (economist surveys, `n=40`, Panels A–B) and Nifty Bank against Box III.2 retrospective OIS proxies (`n=19`, Panel C).*
-
-### 4.4 Cumulative (`[0,+5]`) vs. Post-Announcement (`Day +1`, `[+1,+5]`) Windows (`RQ3`)
-
-Separating cumulative windows that include Day `0` from post-announcement returns after Day `0` close (`n = 39`, excluding `2026-12-04`) shows neither persistent drift nor sharp reversal (Figure 6A; Appendix Table A2):
-- **Cumulative six sessions (`[0,+5]`, from Day `-1` close):** Nifty 50 absolute moves averaged `1.59%` after unexpected vs. `1.49%` after expected decisions (difference `+0.09 pp`, `95% CI [-0.83, +0.95]`, permutation `p = 0.858`, Welch `p = 0.841`), with signed slope `+0.75 pp / +25 bps` (`95% CI [-0.27, +1.78]`, `p = 0.150`); Nifty Bank averaged `2.07%` vs. `1.84%` (`+0.23 pp`, `p = 0.749`), signed slope `+0.18 pp` (`p = 0.810`).
-- **Strictly post-Day-0 (`[+1,+5]`, from Day `0` close, plus `Day +1`):** Excluding Day `0` itself, Nifty 50 `[+1,+5]` absolute moves averaged `1.62%` vs. `1.30%` (`+0.33 pp`, `95% CI [-0.56, +1.03]`, permutation `p = 0.537`, Welch `p = 0.437`), with signed slope `+0.54 pp` (`95% CI [-0.48, +1.56]`, `p = 0.301`; `Day +1` slope `+0.24 pp`, `p = 0.340`). Nifty Bank `[+1,+5]` signed slope was `+0.27 pp` (`95% CI [-1.30, +1.85]`, `p = 0.735`), and IT showed `+1.82 pp` (`[-0.36, +4.00]`, `p = 0.102`, Holm `p = 0.717`). Pre-meeting `Day -1` slopes were also flat (`Nifty 50 -0.25 pp`, `p = 0.448`; `Bank -0.26 pp`, `p = 0.276`).
-
 ---
 
-## 5. Sensitivity Checks, Volatility Controls, and Retrospective OIS Proxies
+## 5. Limitations
 
-Figure 6B and Appendix Table A1 show that announcement-day survey slopes remain statistically indistinct across every sensitivity check:
-
-- **Controlling for prior 20-session market volatility (`[-20, -1]`, excluding Day `0`, `n = 40`):** Prior volatility strongly explains Day `0` Nifty 50 move size (`beta = +1.42`, `p = 0.012`), yet the surprise vs. expected move-size difference remains small and imprecise (`Nifty 50 -0.21 pp`, `95% CI [-0.69, +0.27]`, `p = 0.384`; `Nifty Bank -0.27 pp`, `95% CI [-0.85, +0.31]`, `p = 0.355`; all Holm `p = 1.000`). Signed Day `0` surprise slopes are likewise unchanged (`Nifty 50 +0.18 pp`, `95% CI [-0.47, +0.83]`, `p = 0.589`; `Nifty Bank -0.01 pp`, `95% CI [-0.58, +0.56]`, `p = 0.968`).
-- **Other survey checks:** Expanding to `n = 50` or `n = 61`, dropping unscheduled meetings (`n = 60`), substituting the `3` alternative polls (`Nifty 50 +0.15 pp`, `Bank -0.05 pp`), dropping `2020`, using `TRI`, or leaving out any single surprise all keep `p >= 0.385` for Nifty 50 and `>= 0.498` for Bank. In `2022–2026` (`n = 23`), Auto (`-1.03 pp`, `p = 0.009`) and Realty (`-1.84 pp`, `p = 0.029`) reflect the June 2025 cut rally and do not pass Holm correction (`p = 0.064` and `0.177`).
-
-Separately, **retrospective 2-month MIBOR-OIS proxies** yield similar results once unscheduled decisions are separated:
-
-- **Box III.2 OIS proxy (`n = 19`, `2020-03` to `2023-02`):** Yields a `-1.26 pp` Nifty Bank slope (`95% CI [-3.07, +0.54]`, `p = 0.170`, Figure 5C), driven by two excluded unscheduled moves: `2020-03-27` (`Bank +1.81%`, OIS `-24 bps`) and `2022-05-04` (`Nifty 50 -2.29%`, `Bank -2.49%`, OIS `+40 bps`). Among `16` scheduled meetings (`14` nonzero), slopes flip positive (`Nifty 50 +0.69 pp, p = 0.347`; `Bank +0.25 pp, p = 0.885`), and the counterfactual May 5 alignment attenuates the Bank estimate (`-0.46 pp, p = 0.308`).
-- **Extended Bulletin Nov 2023 OIS proxy (`n = 40` MPC, `2016-10` to `2023-02`):** Regressing Day `0` returns across all `36` nonzero Bulletin entries (`31` small `1–12 bps` drift values plus the `5` Bulletin major surprises `>= 15 bps`) produces a `-1.24 pp` Bank slope (`95% CI [-2.37, -0.11]`, raw `p = 0.031`, **Holm-adjusted `p = 0.219`**, $R^2 = 0.133$) and `-0.51 pp` in Nifty 50 (`p = 0.552`). Adding pre-MPC `2016-08-09` (`n = 41`) gives similar estimates (`Bank -1.21 pp, Holm p = 0.224`), while over `[0,+5]` (`n = 40`) the Bank slope is closer to zero (`-0.12 pp, p = 0.960`). Most importantly, removing the `3` unscheduled meetings (`n = 37`, `34` nonzero—dropping major surprises `2020-03-27` and `2022-05-04`) reduces Bank's slope to `-0.63 pp` (`p = 0.617`, Holm `p = 1.000`) and shifts Nifty 50 to `+0.40 pp` (`p = 0.634`); shifting May 4 to May 5 (`n = 40`) likewise yields `Bank -0.60 pp` (`p = 0.369`, Holm `p = 1.000`). Even with `40` meetings, this retrospective OIS association hinges on May 4, 2022 and fails multi-sector correction.
-
-![Cumulative Persistence and Sensitivity Forest Plot](../results/figures/fig6_cumulative_persistence_and_robustness.png)  
-*Figure 6. Nifty Bank cumulative returns from Day `-1` to Day `+5` (Panel A) and Day 0 OLS slopes across survey and retrospective OIS proxy checks (Panel B).*
-
----
-
-## 6. Limitations
-
-Five limitations govern interpretation:
-
-1. **Low statistical power:** With only `14` scheduled survey surprises within `±25 bps`, `95%` confidence intervals span `±0.4` to `±1.4 pp`. Insignificant *p*-values do not prove zero market reaction.
-2. **Uneven sample coverage and excluded events:** Coverage drops to `1/6` in `2020` and `3/7` in `2022`, and `3` unscheduled meetings (`2020-03-27`, `2020-05-22`, `2022-05-04`) lack verified pre-decision surveys (`2020-03-27` is `unverified` behind `HTTP 403`; `2020-05-22` and `2022-05-04` are `missing`). As Section 2.3 shows, exclusions are uneven rather than uniformly quieter on Nifty 50 Day 0 (`0.715%` included vs. `0.649%` excluded).
-3. **Daily closes and unmeasured statement guidance:** Daily closes bundle policy announcements with global and domestic trading-day news. Lakdawala and Sengupta (2025) and Gupta et al. (2024) find that measures of the expected path of monetary policy are associated with asset prices. The poll surprise here measures the current decision only.
+1. **Small sample.** The 38 verified meetings contain 12 surprises. Estimates across indices and return windows can be imprecise, and a single large observation can shift the result.
+2. **Uneven coverage.** The main sample has no verified meetings in 2020 and three of seven in 2022. The included and excluded days may differ in ways that affect comparisons across economic conditions.
+3. **Daily closes and unmeasured statement guidance:** Close-to-close returns capture the full trading day, including moves before the policy decision. The April 8 sensitivity illustrates how global news can affect a daily comparison, even when the repo rate matches forecasts. Lakdawala and Sengupta (2025) and Gupta et al. (2024) find that measures of the expected path of monetary policy are associated with asset prices. The poll surprise here measures the current decision only.
 4. **Retrospective OIS horizon contamination:** Two-month MIBOR-OIS excess returns incorporate realized overnight rates across two post-meeting months and are therefore retrospective proxies rather than clean announcement-window surprises.
 5. **End-of-sample cutoff and link decay:** Post-meeting sessions for `2026-12-04` are cut off on December 4, 2026; seven recent `rbidocs` PDFs triggered bot-challenge pages (verified via `www.rbi.org.in` HTML releases), and the evidence ledger identifies alternative copies used during the independent check.
 
 ---
 
-## 7. Conclusion
+## 6. Conclusion
 
-We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. The all-38 main analysis gives a gap of −0.384 pp (95% BCa [−0.831, −0.078]). The separate 37-meeting April 8 sensitivity gives −0.264 pp (95% BCa [−0.555, +0.017]). Welch and permutation p-values exceed 0.05 in both analyses. The ceasefire was concurrent news that may have affected equities independently of the RBI decision. Close-to-close returns cannot isolate its contribution or the effect of monetary policy. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
+We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. The all-38 main analysis gives a gap of −0.384 pp (95% BCa [−0.831, −0.078]). The separate 37-meeting April 8 sensitivity gives −0.264 pp (95% BCa [−0.555, +0.017]). Welch p-values were 0.051 and 0.089, and permutation p-values were 0.127 and 0.140. The ceasefire was concurrent news that may have affected equities independently of the RBI decision. Close-to-close returns cannot isolate its contribution or the effect of monetary policy. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
 
 **AI Assistance.** AI tools assisted with source retrieval and checking, writing, statistical coding, analysis and production. The audit describes the checks actually performed. The article has not undergone external peer review, and the author remains responsible for submission.
 
@@ -331,11 +235,107 @@ Standard errors use MacKinnon and White (1985) `HC3` covariance estimators; vola
 
 ---
 
-## Appendix B: Secondary Results and Sensitivity Checks
+## Appendix B: Original Analysis and Retrospective OIS Checks
+
+This appendix preserves the original 40-meeting poll analysis as a historical comparison. The main results use the 38 verified meetings in Section 4. The OIS checks use their own, separate data as described below.
+
+### B.1 Size of Announcement-Day Moves (`RQ1`)
+
+Table B1 and Figure B1 summarize Day `0` absolute returns (`|R_0|`). Across **eight of the nine indices**, average absolute moves were slightly smaller on unexpected days than on expected days; **Nifty Auto** was the sole exception (`1.08%` vs. `1.07%`, difference **`+0.02 pp`**, `95% BCa CI [-0.76, +0.60] pp`, permutation `p = 0.971`, Welch `p = 0.959`).
+
+On **Nifty 50**, average Day `0` movement was `0.59%` on unexpected days versus `0.78%` on expected days (difference **`-0.19 pp`**, `95% CI [-0.61, +0.33] pp`, permutation `p = 0.494`, Welch `p = 0.452`), near non-event sessions (`0.66%`). On **Nifty Bank**, averages were `0.71%` vs. `0.95%` (difference **`-0.24 pp`**, `95% CI [-0.92, +0.18] pp`, permutation `p = 0.518`, Welch `p = 0.376`). Every Holm-adjusted *p*-value across core sectors equals `1.000`, and wide confidence intervals leaving `±0.4` to `±0.9 pp` shifts plausible mean these data cannot rule out modest differences. Notable swings also occurred on expected days, including `+3.78%` on `2026-04-08` (`Bank +5.67%`) and a Nifty 50 decline on `2019-06-06` (`Nifty 50 -1.48%`).
+
+| Index | Unexpected Mean (Med.) [n=14] | Expected Mean (Med.) [n=26] | Non-Event Mean [n=1975] | Diff (U - E) (pp) | 95% BCa CI (pp) | Perm *p* | Welch *p* | Holm *p* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Nifty 50** (Market) | 0.59% (0.36%) | 0.78% (0.60%) | 0.66% | -0.19 pp | [-0.61, +0.33] | 0.494 | 0.452 | — |
+| **Nifty Bank** | 0.71% (0.53%) | 0.95% (0.54%) | 0.87% | -0.24 pp | [-0.92, +0.18] | 0.518 | 0.376 | 1.000 |
+| **Nifty IT** | 0.81% (0.69%) | 1.05% (0.82%) | 0.93% | -0.24 pp | [-0.65, +0.16] | 0.327 | 0.264 | 1.000 |
+| **Nifty Auto** | 1.08% (0.79%) | 1.07% (0.76%) | 0.94% | +0.02 pp | [-0.76, +0.60] | 0.971 | 0.959 | 1.000 |
+| **Nifty Pharma** | 0.81% (0.77%) | 0.83% (0.70%) | 0.85% | -0.02 pp | [-0.38, +0.40] | 0.935 | 0.933 | 1.000 |
+| **Nifty Realty** | 1.37% (1.15%) | 1.40% (1.15%) | 1.33% | -0.03 pp | [-0.86, +0.82] | 0.951 | 0.947 | 1.000 |
+| **Nifty FMCG** | 0.74% (0.66%) | 0.79% (0.60%) | 0.70% | -0.04 pp | [-0.39, +0.44] | 0.845 | 0.841 | 1.000 |
+| **Nifty Metal** | 1.22% (0.99%) | 1.32% (1.18%) | 1.25% | -0.10 pp | [-0.71, +0.58] | 0.763 | 0.769 | 1.000 |
+| *Nifty PSU Bank* | 1.46% (1.16%) | 1.51% (1.15%) | 1.42% | -0.04 pp | [-0.86, +0.77] | 0.923 | 0.921 | — |
+
+*Table B1. Day 0 absolute returns across unexpected decisions (`n=14`), expected decisions (`n=26`), and non-event sessions (`n=1,975`), with differences and confidence intervals in percentage points (`pp`).*
+
+![Absolute Returns Comparison](../results/figures/fig3_abs_returns_vs_hold_and_nonevent.png)  
+*Figure B1. Average Day 0 absolute returns and individual meeting returns in the original 40-meeting comparison.*
+
+### B.2 Direction of Announcement-Day Returns (`RQ2`)
+
+Table B2 and Figure B2 list the `14` surprises in the original sample plus the `2` unscheduled meetings lacking polls. Individual-meeting announcement-day associations varied sharply across episodes: June 6, 2025 (`-25 bps`) coincided with broad gains (`Nifty 50 +1.02%`, `Realty +4.68%`), whereas October 5, 2018 (`-25 bps`) coincided with losses across 8 of 9 indices (`Nifty 50 -2.67%`, `Realty -2.73%`) and August 7, 2019 (`-10 bps`) saw losses in 7 of 9 (`Nifty 50 -0.85%`). Tightening surprises in June 2018 (`+0.86%`) and August 2020 (`+0.89%`) accompanied gains, while December 2016 (`+25 bps`) accompanied declines in 7 of 9 indices (`-0.50%`).
+
+| Date | Prev → Act (%) | Exp (%) | Surp (bps) | Poll Sample | Nifty 50 R0 | Bank R0 | Realty R0 | Nifty 50 [0,+5] | Bank [0,+5] | Proxy OIS (Box III.2) |
+|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| `2016-10-04` | 6.50 → 6.25 | 6.50 | -25 | 44 analysts | +0.36% | +0.43% | +0.38% | -1.89% | -3.24% | — |
+| `2018-10-05` | 6.50 → 6.50 | 6.75 | -25 | 64 economists | -2.67% | -1.51% | -2.73% | -1.20% | +2.32% | — |
+| `2019-02-07` | 6.50 → 6.25 | 6.50 | -25 | 65 economists | +0.06% | -0.06% | -0.07% | -2.86% | -1.58% | — |
+| `2023-04-06` | 6.50 → 6.50 | 6.75 | -25 | 62 economists | +0.24% | +0.10% | +2.84% | +0.85% | +3.08% | — |
+| `2025-06-06` | 6.00 → 5.50 | 5.75 | -25 | 61 economists | +1.02% | +1.47% | +4.68% | -0.13% | -0.42% | — |
+| `2019-08-07` | 5.75 → 5.40 | 5.50 | -10 | 66 economists | -0.85% | -1.14% | -1.43% | +0.91% | +0.70% | — |
+| `2022-06-08` | 4.40 → 4.90 | 4.80 | +10 | 37 (Bloomberg) | -0.37% | -0.14% | +1.89% | -4.41% | -4.73% | -2 bps |
+| `2022-08-05` | 4.90 → 5.40 | 5.25 | +15 | 63 economists | +0.09% | +0.44% | +0.31% | +2.55% | +3.93% | +1 bps |
+| `2016-12-07` | 6.25 → 6.25 | 6.00 | +25 | ~60 economists | -0.50% | -1.01% | -1.20% | +0.48% | -0.43% | — |
+| `2017-02-08` | 6.25 → 6.25 | 6.00 | +25 | 46 participants | +0.01% | -0.40% | +0.75% | -0.50% | -0.80% | — |
+| `2018-06-06` | 6.00 → 6.25 | 6.00 | +25 | 56 economists | +0.86% | +0.44% | +1.51% | +2.49% | +1.49% | — |
+| `2019-12-05` | 5.15 → 5.15 | 4.90 | +25 | >70 economists | -0.21% | -0.83% | +0.18% | -0.59% | -0.98% | — |
+| `2020-08-06` | 4.00 → 4.00 | 3.75 | +25 | ~2/3 Reuters | +0.89% | +0.62% | +1.09% | +1.79% | +3.19% | +7 bps |
+| `2026-12-04` | 5.50 → 6.00 | 5.75 | +25 | 61 economists | +0.20% | +1.33% | +0.10% | cut off | cut off | — |
+| *Unscheduled:* | | | | | | | | | | |
+| `2020-05-22` | 4.40 → 4.00 | — | *missing* | — | -0.74% | -2.57% | -1.18% | +7.91% | +12.54% | 0 bps |
+| `2022-05-04` | 4.00 → 4.40 | — | *missing* | — | -2.29% | -2.49% | -3.27% | -5.28% | -4.07% | +40 bps |
+
+*Table B2. Individual event returns across all 14 poll surprises in the original sample (`8` tightening, `6` easing) and 2 unscheduled meetings lacking polls. `[0,+5]` reports cumulative six-session returns including Day 0 (`2026-12-04` is cut off by the December 4 data limit); rightmost column shows retrospective Box III.2 2-month OIS proxies.*
+
+![Sector Returns Heatmap](../results/figures/fig4_sector_return_heatmap.png)  
+*Figure B2. Day 0 returns (%) across nine indices for unexpected decisions in the original sample, plus two unscheduled decisions.*
+
+Linear HC3 regressions show no statistically reliable Day `0` association across any index (Table B3 and Figure B3). On **Nifty 50**, a `+25 bps` surprise carries a slope of **`+0.19 pp`** (`95% CI [-0.44, +0.82] pp`, `p = 0.555`, $R^2 = 0.010$). On **Nifty Bank**, the slope is **`-0.00 pp`** (`95% CI [-0.59, +0.59] pp`, `p = 0.999`). Sector returns minus Nifty 50 show small negative slopes in Pharma (`-0.51 pp`, `p = 0.072`), Realty (`-0.40 pp`), Auto (`-0.20 pp`), and Bank (`-0.19 pp`), with all Holm-adjusted *p*-values `>= 0.504` (Appendix Table B5).
+
+| Index | Slope / +25 bps (pp) | HC3 95% CI (pp) | HC3 *p* | Holm *p* | $R^2$ |
+|---|---:|---:|---:|---:|---:|
+| **Nifty 50** | +0.19 pp | [-0.44, +0.82] | 0.555 | — | 0.010 |
+| **Nifty Bank** | -0.00 pp | [-0.59, +0.59] | 0.999 | 1.000 | 0.000 |
+| **Nifty IT** | +0.31 pp | [-0.23, +0.84] | 0.259 | 1.000 | 0.020 |
+| **Nifty Auto** | -0.03 pp | [-0.95, +0.89] | 0.950 | 1.000 | 0.000 |
+| **Nifty Pharma** | -0.30 pp | [-0.96, +0.35] | 0.363 | 1.000 | 0.027 |
+| **Nifty Realty** | -0.19 pp | [-1.40, +1.03] | 0.763 | 1.000 | 0.003 |
+| **Nifty FMCG** | +0.35 pp | [-0.29, +0.98] | 0.286 | 1.000 | 0.035 |
+| **Nifty Metal** | +0.17 pp | [-0.89, +1.23] | 0.754 | 1.000 | 0.003 |
+| *Nifty PSU Bank* | +0.31 pp | [-0.93, +1.55] | 0.628 | — | 0.007 |
+
+*Table B3. Day 0 HC3 linear regression slopes in percentage points (`pp`) per +25 bps economist-poll surprise (`n = 40`).*
+
+![Signed Surprise Scatter Plots](../results/figures/fig5_surprise_scatter_hc3.png)  
+*Figure B3. Day 0 returns vs. surprise size for Nifty 50 and Nifty Bank (original economist poll sample, `n=40`, Panels A–B) and Nifty Bank against Box III.2 retrospective OIS proxies (`n=19`, Panel C).*
+
+### B.3 Cumulative (`[0,+5]`) vs. Post-Announcement (`Day +1`, `[+1,+5]`) Windows (`RQ3`)
+
+Separating cumulative windows that include Day `0` from post-announcement returns after Day `0` close (`n = 39`, excluding `2026-12-04`) shows neither persistent drift nor sharp reversal (Figure B4, panel A, and Table B5):
+- **Cumulative six sessions (`[0,+5]`, from Day `-1` close):** Nifty 50 absolute moves averaged `1.59%` after unexpected vs. `1.49%` after expected decisions (difference `+0.09 pp`, `95% CI [-0.83, +0.95]`, permutation `p = 0.858`, Welch `p = 0.841`), with signed slope `+0.75 pp / +25 bps` (`95% CI [-0.27, +1.78]`, `p = 0.150`); Nifty Bank averaged `2.07%` vs. `1.84%` (`+0.23 pp`, `p = 0.749`), signed slope `+0.18 pp` (`p = 0.810`).
+- **Strictly post-Day-0 (`[+1,+5]`, from Day `0` close, plus `Day +1`):** Excluding Day `0` itself, Nifty 50 `[+1,+5]` absolute moves averaged `1.62%` vs. `1.30%` (`+0.33 pp`, `95% CI [-0.56, +1.03]`, permutation `p = 0.537`, Welch `p = 0.437`), with signed slope `+0.54 pp` (`95% CI [-0.48, +1.56]`, `p = 0.301`; `Day +1` slope `+0.24 pp`, `p = 0.340`). Nifty Bank `[+1,+5]` signed slope was `+0.27 pp` (`95% CI [-1.30, +1.85]`, `p = 0.735`), and IT showed `+1.82 pp` (`[-0.36, +4.00]`, `p = 0.102`, Holm `p = 0.717`). Pre-meeting `Day -1` slopes were also flat (`Nifty 50 -0.25 pp`, `p = 0.448`; `Bank -0.26 pp`, `p = 0.276`).
+
+---
+
+### B.4 Original Sensitivity Checks and Retrospective OIS Proxies
+
+Panel B of Figure B4 and Table B4 report the original poll regressions and separate OIS checks.
+
+- **Controlling for prior 20-session market volatility (`[-20, -1]`, excluding Day `0`, `n = 40`):** Prior volatility strongly explains Day `0` Nifty 50 move size (`beta = +1.42`, `p = 0.012`), yet the surprise vs. expected move-size difference remains small and imprecise (`Nifty 50 -0.21 pp`, `95% CI [-0.69, +0.27]`, `p = 0.384`; `Nifty Bank -0.27 pp`, `95% CI [-0.85, +0.31]`, `p = 0.355`; all Holm `p = 1.000`). Signed Day `0` surprise slopes are likewise unchanged (`Nifty 50 +0.18 pp`, `95% CI [-0.47, +0.83]`, `p = 0.589`; `Nifty Bank -0.01 pp`, `95% CI [-0.58, +0.56]`, `p = 0.968`).
+- **Other survey checks:** Expanding to `n = 50` or `n = 61`, dropping unscheduled meetings (`n = 60`), substituting the `3` alternative polls (`Nifty 50 +0.15 pp`, `Bank -0.05 pp`), dropping `2020`, using `TRI`, or leaving out any single surprise all keep `p >= 0.385` for Nifty 50 and `>= 0.498` for Bank. In `2022–2026` (`n = 23`), Auto (`-1.03 pp`, `p = 0.009`) and Realty (`-1.84 pp`, `p = 0.029`) reflect the June 2025 cut rally and do not pass Holm correction (`p = 0.064` and `0.177`).
+
+Separately, **retrospective 2-month MIBOR-OIS proxies** yield similar results once unscheduled decisions are separated:
+
+- **Box III.2 OIS proxy (`n = 19`, `2020-03` to `2023-02`):** Yields a `-1.26 pp` Nifty Bank slope (`95% CI [-3.07, +0.54]`, `p = 0.170`, Figure B3, panel C), driven by two excluded unscheduled moves: `2020-03-27` (`Bank +1.81%`, OIS `-24 bps`) and `2022-05-04` (`Nifty 50 -2.29%`, `Bank -2.49%`, OIS `+40 bps`). Among `16` scheduled meetings (`14` nonzero), slopes flip positive (`Nifty 50 +0.69 pp, p = 0.347`; `Bank +0.25 pp, p = 0.885`), and the counterfactual May 5 alignment attenuates the Bank estimate (`-0.46 pp, p = 0.308`).
+- **Extended Bulletin Nov 2023 OIS proxy (`n = 40` MPC, `2016-10` to `2023-02`):** Regressing Day `0` returns across all `36` nonzero Bulletin entries (`31` small `1–12 bps` drift values plus the `5` Bulletin major surprises `>= 15 bps`) produces a `-1.24 pp` Bank slope (`95% CI [-2.37, -0.11]`, raw `p = 0.031`, **Holm-adjusted `p = 0.219`**, $R^2 = 0.133$) and `-0.51 pp` in Nifty 50 (`p = 0.552`). Adding pre-MPC `2016-08-09` (`n = 41`) gives similar estimates (`Bank -1.21 pp, Holm p = 0.224`), while over `[0,+5]` (`n = 40`) the Bank slope is closer to zero (`-0.12 pp, p = 0.960`). Most importantly, removing the `3` unscheduled meetings (`n = 37`, `34` nonzero—dropping major surprises `2020-03-27` and `2022-05-04`) reduces Bank's slope to `-0.63 pp` (`p = 0.617`, Holm `p = 1.000`) and shifts Nifty 50 to `+0.40 pp` (`p = 0.634`); shifting May 4 to May 5 (`n = 40`) likewise yields `Bank -0.60 pp` (`p = 0.369`, Holm `p = 1.000`). Even with `40` meetings, this retrospective OIS association hinges on May 4, 2022 and fails multi-sector correction.
+
+![Cumulative Persistence and Sensitivity Forest Plot](../results/figures/fig6_cumulative_persistence_and_robustness.png)  
+*Figure B4. Nifty Bank cumulative returns in the original sample from Day `-1` to Day `+5` (Panel A) and Day 0 OLS slopes across survey and retrospective OIS proxy checks (Panel B).*
 
 | Specification / Sample | *n* | Nonzero | Nifty 50 Slope (pp) [95% CI] | N50 *p* | Nifty Bank Slope (pp) [95% CI] | Bank *p* |
 |---|---:|---:|---:|---:|---:|---:|
-| **Baseline Pre-Decision Poll Sample (MPC)** | 40 | 14 | +0.19 pp [-0.44, +0.82] | 0.555 | -0.00 pp [-0.59, +0.59] | 0.999 |
+| **Original Pre-Decision Poll Sample (MPC)** | 40 | 14 | +0.19 pp [-0.44, +0.82] | 0.555 | -0.00 pp [-0.59, +0.59] | 0.999 |
 | Prior 20-Day Volatility Control ([-20, -1]) | 40 | 14 | +0.18 pp [-0.47, +0.83] | 0.589 | -0.01 pp [-0.58, +0.56] | 0.968 |
 | All Verified Pre-Announcement MPC | 50 | 14 | +0.19 pp [-0.42, +0.81] | 0.535 | +0.00 pp [-0.58, +0.59] | 0.987 |
 | Broad Documented MPC | 61 | 15 | +0.17 pp [-0.38, +0.72] | 0.541 | -0.13 pp [-0.71, +0.46] | 0.676 |
@@ -344,14 +344,14 @@ Standard errors use MacKinnon and White (1985) `HC3` covariance estimators; vola
 | Excluding 2020 COVID Year | 39 | 13 | +0.14 pp [-0.52, +0.80] | 0.678 | -0.04 pp [-0.67, +0.60] | 0.914 |
 | Early Subperiod (2016–2021) | 17 | 9 | +0.47 pp [-0.42, +1.35] | 0.300 | +0.09 pp [-0.55, +0.74] | 0.777 |
 | Recent Subperiod (2022–2026) | 23 | 5 | -0.33 pp [-0.83, +0.18] | 0.201 | -0.01 pp [-1.07, +1.06] | 0.987 |
-| Total Return Index (`TRI`, Main MPC) | 40 | 14 | +0.19 pp [-0.44, +0.82] | 0.552 | -0.00 pp [-0.59, +0.59] | 0.999 |
+| Total Return Index (`TRI`, Original Poll Sample) | 40 | 14 | +0.19 pp [-0.44, +0.82] | 0.552 | -0.00 pp [-0.59, +0.59] | 0.999 |
 | Retrospective OIS Proxy: Box III.2 Scheduled Only | 16 | 14 | +0.69 pp [-0.74, +2.12] | 0.347 | +0.25 pp [-3.17, +3.67] | 0.885 |
 | Retrospective OIS Proxy: Box III.2 All Meetings | 19 | 16 | -0.72 pp [-3.19, +1.74] | 0.564 | -1.26 pp [-3.07, +0.54] | 0.170 |
 | Retrospective OIS Proxy: Bulletin Scheduled MPC | 37 | 34 | +0.40 pp [-1.24, +2.03] | 0.634 | -0.63 pp [-3.11, +1.84] | 0.617 |
 | Retrospective OIS Proxy: Bulletin All MPC (`2016–2023`) | 40 | 36 | -0.51 pp [-2.17, +1.16] | 0.552 | -1.24 pp [-2.37, -0.11] | 0.031 |
 | Retrospective OIS Proxy: Bulletin MPC (May 4 -> May 5) | 40 | 36 | +0.12 pp [-0.60, +0.84] | 0.745 | -0.60 pp [-1.89, +0.70] | 0.369 |
 
-*Table A1. Sensitivity of Day 0 HC3 OLS slopes in percentage points (`pp`) per +25 bps surprise (`Holm p = 0.219` for Bulletin All MPC Nifty Bank; `>= 0.470` across all other shown specs). Retrospective OIS proxy `Nonzero` values count all non-zero 2-month excess returns (`31` small `1–12 bps` drift values plus the `5` major Bulletin surprises `|ER| >= 15 bps`).*
+*Table B4. Sensitivity of Day 0 HC3 OLS slopes in percentage points (`pp`) per +25 bps surprise (`Holm p = 0.219` for Bulletin All MPC Nifty Bank; `>= 0.470` across all other shown specs). Retrospective OIS proxy `Nonzero` values count all non-zero 2-month excess returns (`31` small `1–12 bps` drift values plus the `5` major Bulletin surprises `|ER| >= 15 bps`).*
 
 | Index | Mkt-Rel. (*p*) | Mkt-Model (*p*) | `[0,+1]` (*p*) | `[0,+5]` (*p*) | `[+1,+5]` Post (*p*) | `Day +1` (*p*) | `[+1,+5]` \|R\| Perm *p* |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -365,4 +365,4 @@ Standard errors use MacKinnon and White (1985) `HC3` covariance estimators; vola
 | **Nifty Metal** | -0.02 pp (0.947) | -0.14 pp (0.565) | +0.98 pp (0.331) | +0.35 pp (0.746) | +0.12 pp (0.891) | +0.76 pp (0.185) | 0.753 |
 | *Nifty PSU Bank* | +0.12 pp (0.772) | +0.07 pp (0.828) | -0.27 pp (0.758) | +0.91 pp (0.585) | +0.71 pp (0.636) | -0.46 pp (0.435) | 0.212 |
 
-*Table A2. Secondary benchmark-adjusted slopes, cumulative windows including Day 0 (`[0,+1]`, `[0,+5]`, `n=39`), strictly post-announcement windows after Day 0 close (`[+1,+5]`, `Day +1`, `n=39`), and `[+1,+5]` absolute-return permutation *p*-values (`[0,+5]` `|R|` permutation *p* `>= 0.520`, pre-meeting `Day -1` Nifty 50 `-0.25 pp, p=0.448`, Bank `-0.26 pp, p=0.276`). All Holm-adjusted *p*-values across the 7 core sectors are `>= 0.390`.*
+*Table B5. Secondary benchmark-adjusted slopes, cumulative windows including Day 0 (`[0,+1]`, `[0,+5]`, `n=39`), strictly post-announcement windows after Day 0 close (`[+1,+5]`, `Day +1`, `n=39`), and `[+1,+5]` absolute-return permutation *p*-values (`[0,+5]` `|R|` permutation *p* `>= 0.520`, pre-meeting `Day -1` Nifty 50 `-0.25 pp, p=0.448`, Bank `-0.26 pp, p=0.276`). All Holm-adjusted *p*-values across the 7 core sectors are `>= 0.390`.*

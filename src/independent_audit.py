@@ -1,8 +1,8 @@
-"""Independent return reconstruction and prespecified audit sensitivities.
+"""Independent return reconstruction and survey sensitivity checks.
 
-Use only local closing histories already obtained with permission. The frozen-poll
-sample reproduces the original specification. The verified subset is an audit
-diagnostic and may be selected by source accessibility.
+Use only local closing histories already obtained with permission. The main
+analysis uses the source-verified poll sample. The frozen poll sample
+reproduces the original specification for comparison.
 """
 from __future__ import annotations
 
@@ -170,23 +170,30 @@ def estimate(group: pd.DataFrame, outcome: str, full: bool = True) -> dict:
     return values
 
 
+def verified_poll_dates(events: pd.DataFrame, sources: pd.DataFrame, poll_audit: pd.DataFrame) -> set[str]:
+    """Select the main poll sample using source checks and publication timing."""
+    passed = sources[sources["status"].eq("PASS")]
+    polls = set(passed.loc[passed["category"].eq("poll"), "item"])
+    decisions = set(passed.loc[passed["category"].eq("decision"), "item"])
+    clock_verified = set(passed.loc[passed["category"].eq("announcement_time"), "item"])
+    original = set(events.loc[events["strict_pre_median_mpc"], "announcement_date"])
+    published_days = poll_audit["poll_publication_datetime_ist"].str[:10].dropna()
+    # For a poll published on the decision date, require an independently
+    # verified release time. The poll's PASS entry establishes its ordering.
+    return {date for date in original & polls & decisions & set(published_days.index)
+            if published_days.loc[date] < date
+            or (published_days.loc[date] == date and date in clock_verified)}
+
+
 def audit(output: Path) -> None:
     output.mkdir(parents=True, exist_ok=True)
     panels, checks = read_histories()
     checks.to_csv(output / "index_integrity.csv", index=False)
     events = pd.read_csv(DATA / "audited_events.csv")
     sources = pd.read_csv(ROOT / "SOURCE_VERIFICATION.csv")
-    passed = sources[sources["status"].eq("PASS")]
-    verified = set(passed.loc[passed["category"].eq("poll"), "item"])
-    verified &= set(passed.loc[passed["category"].eq("decision"), "item"])
-    clock_verified = set(passed.loc[passed["category"].eq("announcement_time"), "item"])
-    poll_dates = pd.read_csv(DATA / "event_source_audit.csv").set_index("announcement_date")
-    # Earlier calendar dates establish that polls preceded the decision.
-    # Same-day polls require independent release timing.
-    verified = {date for date in verified
-                if poll_dates.loc[date, "poll_publication_datetime_ist"][:10] < date
-                or date in clock_verified}
-    named = pd.read_csv(DATA / "event_source_audit.csv").set_index("announcement_date")["expectation_source_original"]
+    poll_audit = pd.read_csv(DATA / "event_source_audit.csv").set_index("announcement_date")
+    verified = verified_poll_dates(events, sources, poll_audit)
+    named = poll_audit["expectation_source_original"]
     results, influences, compare, selection = [], [], [], []
     for series_type, closes in panels.items():
         panel = reconstruct(closes, events).sort_values("announcement_date")
@@ -219,7 +226,7 @@ def audit(output: Path) -> None:
             date = frozen["announcement_date"]
             strict = frozen[date.isin(verified)]
             alternatives = frozen.assign(surprise=frozen["alt_surprise_bps"].div(25).fillna(frozen["surprise"]))
-            settings = {"original_poll": frozen, "independently_verified": frozen[date.isin(verified)],
+            settings = {"original_poll": frozen, "independently_verified": strict,
                         "exclude_2026_04_08": frozen[date.ne("2026-04-08")],
                         "verified_exclude_2026_04_08": strict[strict["announcement_date"].ne("2026-04-08")],
                         "early_through_2021": frozen[date.lt("2022")], "recent_from_2022": frozen[date.ge("2022")],
@@ -254,9 +261,10 @@ def audit(output: Path) -> None:
                                     outcome="day0", **estimate(sample, "day0")))
             for label, sample in (("original_poll", frozen), ("independently_verified", strict)):
                 all_events = estimate(sample, "day0", full=False)
+                resample_omissions = series_type == "PRI" and slug == "nifty_50" and label == "independently_verified"
                 for event in sample.itertuples():
                     subset = sample[sample["announcement_date"].ne(event.announcement_date)]
-                    values = estimate(subset, "day0", full=False)
+                    values = estimate(subset, "day0", full=resample_omissions)
                     influences.append(dict(series_type=series_type, slug=slug, specification=label,
                                            omitted_date=event.announcement_date, omitted_group="unexpected" if event.surprise else "expected",
                                            delta_gap_pp=values.get("gap_pp", np.nan) - all_events.get("gap_pp", np.nan),
@@ -294,7 +302,23 @@ def audit(output: Path) -> None:
     comparison[["n_expected", "n_unexpected"]] = comparison[["n_expected", "n_unexpected"]].astype(int)
     comparison.insert(0, "n_total", comparison["n_expected"] + comparison["n_unexpected"])
     comparison.to_csv(output / "nifty50_baseline_and_april8.csv")
-    pd.DataFrame(influences).to_csv(output / "leave_one_event_out.csv", index=False)
+    influence_frame = pd.DataFrame(influences)
+    influence_frame.to_csv(output / "leave_one_event_out.csv", index=False)
+    market_omissions = influence_frame.query(
+        "series_type == 'PRI' and slug == 'nifty_50' and specification == 'independently_verified'"
+    )
+    market_omissions.assign(
+        bca_excludes_zero=market_omissions["bca_high"].lt(0) | market_omissions["bca_low"].gt(0),
+        welch_below_05=market_omissions["welch_p"].lt(0.05),
+        permutation_below_05=market_omissions["permutation_p"].lt(0.05),
+    ).groupby("omitted_group").agg(
+        omissions=("gap_pp", "size"),
+        min_gap_pp=("gap_pp", "min"),
+        max_gap_pp=("gap_pp", "max"),
+        bca_excludes_zero=("bca_excludes_zero", "sum"),
+        welch_below_05=("welch_below_05", "sum"),
+        permutation_below_05=("permutation_below_05", "sum"),
+    ).to_csv(output / "nifty50_leave_one_out_summary.csv")
     pd.DataFrame(selection).to_csv(output / "selection.csv", index=False)
     pd.DataFrame(compare).to_csv(output / "return_reconciliation.csv", index=False)
     plot_sensitivity(frame, output / "nifty50_day0_sensitivity.png")
@@ -303,11 +327,11 @@ def audit(output: Path) -> None:
 def plot_sensitivity(frame: pd.DataFrame, output: Path) -> None:
     labels = {"independently_verified": "Main analysis (all verified meetings)",
               "verified_exclude_2026_04_08": "Sensitivity: omit April 8, 2026",
-              "original_poll": "Original poll sample",
-              "early_through_2021": "Original sample through 2021",
-              "recent_from_2022": "Original sample from 2022",
-              "exclude_2020_2021": "Original sample, excluding 2020–2021",
-              "alternative_forecasts": "Three alternative forecasts"}
+              "verified_early": "Verified meetings through 2021",
+              "verified_recent": "Verified meetings from 2022",
+              "verified_exclude_2020_2021": "Verified meetings outside 2020–2021",
+              "verified_alternative_forecasts": "Verified sample with alternative forecasts",
+              "original_poll": "Original poll sample"}
     market = frame.query("series_type == 'PRI' and slug == 'nifty_50' and outcome == 'day0'")
     data = market.set_index("specification").loc[list(labels)].iloc[::-1]
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
@@ -320,7 +344,7 @@ def plot_sensitivity(frame: pd.DataFrame, output: Path) -> None:
     counts = data["n_expected"] + data["n_unexpected"]
     ax.set_yticks(list(y), [f"{labels[key]} (n={int(counts.loc[key])})" for key in data.index])
     ax.tick_params(axis="y", length=0)
-    ax.set_xlabel("Unexpected minus expected mean absolute return (percentage points)")
+    ax.set_xlabel("Mean absolute return gap (percentage points)")
     ax.set_title("Nifty 50 announcement-day moves", loc="left", fontweight="bold")
     ax.spines[["top", "right", "left"]].set_visible(False)
     fig.savefig(output, dpi=250)

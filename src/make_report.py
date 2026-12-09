@@ -74,7 +74,7 @@ def generate_audit_report() -> Path:
 
     lines: list[str] = []
     lines.append("# Publication-Readiness Audit Report: Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026")
-    lines.append("\nThis report documents the original analysis. See the independent publication audit in the repository root for the source-qualified sample and publication decision.\n")
+    lines.append("\nThis report documents the original 40-meeting comparison. See the independent publication audit in the repository root for the main 38-meeting analysis.\n")
     lines.append("")
     lines.append(
         "Programmatically generated from verified repository data (`data/audited_events.csv`, "
@@ -93,10 +93,10 @@ def generate_audit_report() -> Path:
         surp_cnt = int(((mpc["audit_status"] == st) & (mpc["is_surprise_nonzero"] == "true")).sum())
         lines.append(f"  - `{st}`: **{cnt}** events (**{surp_cnt}** nonzero surprises)")
     lines.append(
-        f"- **Complete Baseline Median/Majority Verification (`{summary['audit']['strict_verified_median_or_majority_mpc']}` of `{len(strict_mpc)}`)**: Within the **{len(strict_mpc)}** `verified_pre_median` baseline meetings "
+        f"- **Original Median/Majority Classification**: Within the **{len(strict_mpc)}** `verified_pre_median` meetings "
         f"(**{len(strict_surp)}** surprises: **{n_tight}** tightening, **{n_ease}** easing; **{len(strict_exp)}** expected: **{n_holds}** holds, **{n_exp_chg}** expected changes), "
-        f"**{summary['audit']['strict_explicit_medians']}** establish explicit or distribution-derived medians and **{summary['audit']['strict_majority_or_unanimous']}** establish strict `>50%` majority or unanimous counts "
-        f"(`{summary['audit']['strict_mc_unquantified_consensus']}` remaining unquantified consensus rows). The final source-verification pass confirmed: "
+        f"**{summary['audit']['strict_explicit_medians']}** were coded as explicit or distribution-derived medians and **{summary['audit']['strict_majority_or_unanimous']}** were coded as majority or unanimous counts "
+        f"(`{summary['audit']['strict_mc_unquantified_consensus']}` remaining unquantified consensus rows). Examples in the original record: "
         "`2022-06-08` via Bloomberg median of `37` economists at `4.80%` (`2022-06-07T07:59:48+05:30` ET BFSI mirror of Moneycontrol Decision Guide `8649931`), "
         "`2023-10-06` via Reuters `70 of 71` economists at `6.50%` (`2023-10-04T13:04:53+05:30` Financial Express mirror of Investing.com AU `2991313`), and "
         "`2024-10-09` via Reuters `>80%` of `76` economists (`63` hold vs. `13` cut) at `6.50%` (`2024-10-07T15:43:00+05:30` Times of India mirror of `reuters.com` `2024-10-07`)."

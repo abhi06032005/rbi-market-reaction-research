@@ -129,7 +129,7 @@ def make_fig1_event_timeline(events: pd.DataFrame) -> None:
     ax2.grid(axis="y", alpha=0.25)
     ax2.xaxis.set_major_locator(mdates.YearLocator())
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax2.set_title("B. Survey-Measured Policy Surprises (* = unverified emergency 2020-03-27)", loc="left")
+    ax2.set_title("B. Original Survey Ledger (* = unverified emergency 2020-03-27)", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig1_event_timeline.png")
@@ -142,7 +142,7 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
 
     # Panel A: Audit breakdown of all 67 announcements
     cats = [
-        ("Verified Pre-Median/Maj. (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
+        ("Original Poll Sample (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_median")).sum()), "#1f618d"),
         ("Other Verified Pre-Poll/Note (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "verified_pre_other")).sum()), "#5499c7"),
         ("Retrospective Recap Only (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "retrospective_only")).sum()), "#d4ac0d"),
         ("Blocked 403 / Unverified (MPC)", int(((events["regime"] == "MPC") & (events["audit_status"] == "unverified")).sum()), "#ca6f1e"),
@@ -159,7 +159,7 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
     total_ev = len(events)
     ax1.set_xlim(0, max(counts) + 7)
     ax1.set_xlabel(f"Number of RBI Policy Announcements (Total n = {total_ev})")
-    ax1.set_title(f"A. Audit Classification Across All {total_ev} Events", loc="left")
+    ax1.set_title(f"A. Original Classification of {total_ev} Events", loc="left")
     ax1.grid(axis="x", alpha=0.25)
 
     # Panel B: Distribution of discrete surprise magnitudes inside strict_pre_median_mpc
@@ -179,10 +179,10 @@ def make_fig2_audit_and_surprises(events: pd.DataFrame) -> None:
     ax2.set_xticks(x_pos)
     ax2.set_xticklabels([f"{v:+d}" if v != 0 else "0" for v in vals_order])
     ax2.set_xlabel("Economist Poll Surprise (bps)")
-    ax2.set_ylabel(f"Event Count (Main Poll Sample n = {n_strict_ev})")
+    ax2.set_ylabel(f"Event Count (Original Poll Sample n = {n_strict_ev})")
     ax2.set_ylim(0, max(y_cnt) + 4)
     ax2.grid(axis="y", alpha=0.25)
-    ax2.set_title(f"B. Surprise Distribution in Main Poll Sample ({n_nonzero_ev} Nonzero)", loc="left")
+    ax2.set_title(f"B. Original Poll Surprises ({n_nonzero_ev} Nonzero)", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig2_surprise_and_audit_coverage.png")
@@ -234,7 +234,7 @@ def make_fig3_abs_returns(ret_pri: pd.DataFrame, abs_sum: pd.DataFrame, non_even
     ax.set_ylim(0, 5.1)
     ax.grid(axis="y", alpha=0.25)
     ax.legend(loc="upper left", frameon=True, fontsize=8.5, ncol=3)
-    ax.set_title("Day 0 Absolute Returns: Unexpected vs. Expected Decisions and Non-Event Days", loc="left")
+    ax.set_title("Day 0 Absolute Returns: Original Poll Sample and Non-Event Sessions", loc="left")
 
     fig.tight_layout()
     fig.savefig(FIGURES_DIR / "fig3_abs_returns_vs_hold_and_nonevent.png")
@@ -286,7 +286,7 @@ def make_fig4_sector_heatmap(ret_pri: pd.DataFrame) -> None:
     cbar.set_label("Day 0 Return (%)")
     n_miss = int(meta["is_missing"].sum())
     ax.set_title(
-        f"Day 0 Sector Returns (%) Across {n_strict} Poll Surprises and {n_miss} Unscheduled Missing-Poll Decisions",
+        f"Day 0 Sector Returns (%) Across {n_strict} Original Poll Surprises and {n_miss} Unscheduled Missing-Poll Decisions",
         loc="left",
     )
 
@@ -375,7 +375,7 @@ def make_fig5_surprise_scatter(ret_pri: pd.DataFrame) -> None:
         n50["surprise_bps"].to_numpy(dtype=float),
         n50["ret_0"].to_numpy(dtype=float),
         n50["announcement_date"].tolist(),
-        f"A. Nifty 50 (Economist Poll, n={len(n50)})",
+        f"A. Nifty 50 (Original Poll, n={len(n50)})",
         "Economist Poll Surprise (bps)",
         "Day 0 Return (%)",
         rng_seed=11,
@@ -385,7 +385,7 @@ def make_fig5_surprise_scatter(ret_pri: pd.DataFrame) -> None:
         bnk["surprise_bps"].to_numpy(dtype=float),
         bnk["ret_0"].to_numpy(dtype=float),
         bnk["announcement_date"].tolist(),
-        f"B. Nifty Bank (Economist Poll, n={len(bnk)})",
+        f"B. Nifty Bank (Original Poll, n={len(bnk)})",
         "Economist Poll Surprise (bps)",
         "",
         rng_seed=22,
@@ -448,11 +448,11 @@ def make_fig6_persistence_and_robustness(ret_pri: pd.DataFrame, signed_sum: pd.D
     ax1.set_ylabel("Nifty Bank Mean Compounded Return ± 1 SE (%)")
     ax1.grid(alpha=0.25)
     ax1.legend(loc="upper left", fontsize=7.6, frameon=True)
-    ax1.set_title("A. Nifty Bank Event-Time Return Profile (Main Poll Sample)", loc="left")
+    ax1.set_title("A. Nifty Bank Returns (Original Poll Sample)", loc="left")
 
     # Panel B: Sensitivity forest plot (beta per 25 bps with HC3 95% CI) for Nifty 50 & Nifty Bank
     specs = [
-        ("strict_mpc", "ret_0", "Verified Pre-Poll Baseline"),
+        ("strict_mpc", "ret_0", "Original Poll Sample"),
         ("all_verified_pre_mpc", "ret_0", "All Verified Pre-Ann. Poll"),
         ("broad_mpc", "ret_0", "Broad Documented Poll"),
         ("broad_mpc_scheduled_only", "ret_0", "Broad Scheduled Poll Only"),

@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 import statsmodels.api as sm
 
-from src.independent_audit import hc3
+from src.independent_audit import hc3, verified_poll_dates
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +29,17 @@ def test_student_t_hc3_agrees_with_statsmodels() -> None:
     assert result["t_ci_low"] == pytest.approx(fit.conf_int().loc["surprise", 0])
 
 
+def test_primary_poll_sample_keeps_april_8() -> None:
+    events = pd.read_csv(ROOT / "data" / "audited_events.csv")
+    sources = pd.read_csv(ROOT / "SOURCE_VERIFICATION.csv")
+    poll_audit = pd.read_csv(ROOT / "data" / "event_source_audit.csv").set_index("announcement_date")
+    dates = verified_poll_dates(events, sources, poll_audit)
+    assert len(dates) == 38
+    assert "2026-04-08" in dates
+    assert events.set_index("announcement_date").loc["2026-04-08", "surprise_bps"] == 0
+    assert {"2018-10-05", "2020-08-06"}.isdisjoint(dates)
+
+
 def test_source_qualified_results_match_manuscript() -> None:
     table = pd.read_csv(ROOT / "results" / "tables" / "independent_sensitivity.csv")
     nifty = table.query("series_type == 'PRI' and slug == 'nifty_50' and outcome == 'day0'")
@@ -38,7 +49,8 @@ def test_source_qualified_results_match_manuscript() -> None:
     assert (baseline["n_unexpected"], baseline["n_expected"]) == (12, 26)
     assert (exclusion["n_unexpected"], exclusion["n_expected"]) == (12, 25)
     assert baseline["bca_high"] < 0 < exclusion["bca_high"]
-    assert baseline["welch_p"] > 0.05 and baseline["permutation_p"] > 0.05
+    for estimate in (baseline, exclusion):
+        assert estimate["welch_p"] > 0.05 and estimate["permutation_p"] > 0.05
     manuscript = (ROOT / "paper" / "manuscript.md").read_text(encoding="utf-8")
     comparison = pd.read_csv(
         ROOT / "results" / "tables" / "nifty50_baseline_and_april8.csv", index_col="specification"
@@ -62,3 +74,14 @@ def test_source_qualified_results_match_manuscript() -> None:
         ("Permutation p-value, two-sided", lambda r: fmt(r["permutation_p"])),
     ):
         assert f"| {name} | {result(baseline)} | {result(exclusion)} |" in manuscript
+
+
+def test_nifty50_omission_summary_covers_both_groups() -> None:
+    summary = pd.read_csv(ROOT / "results" / "tables" / "nifty50_leave_one_out_summary.csv",
+                          index_col="omitted_group")
+    assert summary["omissions"].to_dict() == {"expected": 26, "unexpected": 12}
+    assert summary["bca_excludes_zero"].to_dict() == {"expected": 25, "unexpected": 12}
+    assert summary["welch_below_05"].sum() == 13
+    assert summary["permutation_below_05"].sum() == 0
+    comparison = pd.read_csv(ROOT / "results" / "tables" / "nifty50_baseline_and_april8.csv")
+    assert summary.loc["expected", "max_gap_pp"] == pytest.approx(comparison.loc[1, "gap_pp"])

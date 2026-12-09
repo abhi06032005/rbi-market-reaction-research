@@ -125,7 +125,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             str(sum(r["surprise_bps"] == "0" for r in mpc)),
             str(len(miss)),
         ],
-        "— Verified Pre-Poll Baseline (verified_pre_median: 5 med., 35 maj.)": [
+        "— Original Pre-Decision Poll Sample (verified_pre_median: 5 med., 35 maj.)": [
             str(len(strict)),
             "14 (8 tight, 6 ease)",
             "26 (19 holds, 7 changes)",
@@ -176,7 +176,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
     assert f"{sel_df.loc['included_40', 'n50_abs_r0_mean']:.3f}%" in ms_text
     assert f"{sel_df.loc['excluded_23_all', 'n50_abs_r0_mean']:.3f}%" in ms_text
 
-    # --- Table 3: Day 0 Absolute Returns (incl. BCa CI & Welch p) ---
+    # --- Table B1: Day 0 Absolute Returns (incl. BCa CI & Welch p) ---
     rq1 = pd.read_csv(TABLES_DIR / "rq1_rq3_abs_returns_summary.csv")
     bm = pd.read_csv(TABLES_DIR / "non_event_weekday_benchmark.csv").set_index("slug")
     abs_d0 = rq1[(rq1["sample"] == "strict_mpc") & (rq1["outcome"] == "ret_0")].set_index("slug")
@@ -208,7 +208,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         assert idx_row[8] == exp_holm
     assert float(abs_d0.loc["nifty_auto", "diff_mean"]) > 0
 
-    # --- Table 4: Individual Surprise Events + 2 Unscheduled ---
+    # --- Table B2: Individual Surprise Events + 2 Unscheduled ---
     ind = pd.read_csv(TABLES_DIR / "individual_surprise_events.csv")
     aud_map = {r["announcement_date"]: r for r in aud}
     t4_data_rows = [r for r in t4_ev["rows"] if r[0] != "Unscheduled:"]
@@ -235,7 +235,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             assert row[9] == f"{ev.loc['nifty_bank', 'ret_0_5']:+.2f}%"
         assert row[10] == _fmt_ois(a["rbi_ois_implied_surprise_bps"])
 
-    # --- Table 5: Day 0 HC3 Regression Slopes ---
+    # --- Table B3: Day 0 HC3 Regression Slopes ---
     rq2 = pd.read_csv(TABLES_DIR / "rq2_rq3_signed_regression_summary.csv")
     sig_d0 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0")].set_index("slug")
     assert len(t5_reg["rows"]) == 9
@@ -249,11 +249,11 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         assert idx_row[4] == exp_holm
         assert idx_row[5] == f"{s['r_squared']:.3f}"
 
-    # --- Table A1: Sensitivity Checks (16 specs incl. n=37 verified & prior 20-day volatility control) ---
+    # --- Table B4: Sensitivity Checks (16 specs incl. n=37 verified & prior 20-day volatility control) ---
     ts_df = pd.read_csv(TABLES_DIR / "timestamp_sensitivity_2022_05_04.csv")
     vol_df = pd.read_csv(TABLES_DIR / "vol20_controlled_sensitivity.csv").set_index("slug")
     ta1_spec_map = [
-        ("Baseline Pre-Decision Poll Sample (MPC)", rq2, "strict_mpc", "ret_0"),
+        ("Original Pre-Decision Poll Sample (MPC)", rq2, "strict_mpc", "ret_0"),
         ("Prior 20-Day Volatility Control ([-20, -1])", None, "vol20_ctrl", "ret_0"),
         ("All Verified Pre-Announcement MPC", rq2, "all_verified_pre_mpc", "ret_0"),
         ("Broad Documented MPC", rq2, "broad_mpc", "ret_0"),
@@ -262,7 +262,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
         ("Excluding 2020 COVID Year", rq2, "strict_mpc_no_2020", "ret_0"),
         ("Early Subperiod (2016–2021)", rq2, "strict_mpc_early_2016_2021", "ret_0"),
         ("Recent Subperiod (2022–2026)", rq2, "strict_mpc_recent_2022_2026", "ret_0"),
-        ("Total Return Index (TRI, Main MPC)", rq2, "strict_mpc_tri", "ret_0"),
+        ("Total Return Index (TRI, Original Poll Sample)", rq2, "strict_mpc_tri", "ret_0"),
         ("Retrospective OIS Proxy: Box III.2 Scheduled Only", rq2, "rbi_ois_box_iii2_scheduled_only", "ret_0"),
         ("Retrospective OIS Proxy: Box III.2 All Meetings", rq2, "rbi_ois_box_iii2_all", "ret_0"),
         ("Retrospective OIS Proxy: Bulletin Scheduled MPC", rq2, "rbi_ois_bulletin_2023_mpc_scheduled_only", "ret_0"),
@@ -290,7 +290,7 @@ def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
             assert m_row[5] == f"{bnk['beta_per_25bps']:+.2f} pp [{bnk['hc3_ci_low']:+.2f}, {bnk['hc3_ci_high']:+.2f}]"
             assert m_row[6] == f"{bnk['p_value_hc3']:.3f}"
 
-    # --- Table A2: Secondary Benchmark-Adjusted, Cumulative [0,+5], and Post-Day-0 [+1,+5] / Day +1 ---
+    # --- Table B5: Secondary Benchmark-Adjusted, Cumulative [0,+5], and Post-Day-0 [+1,+5] / Day +1 ---
     mrel = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "mrel_0")].set_index("slug")
     mmar = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "mm_ar_0")].set_index("slug")
     r01 = rq2[(rq2["sample"] == "strict_mpc") & (rq2["outcome"] == "ret_0_1")].set_index("slug")
