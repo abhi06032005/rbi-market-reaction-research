@@ -14,10 +14,16 @@ from src.make_report import generate_audit_report
 
 def run_pipeline(download_indices: bool = False) -> None:
     """Execute data validation, event-study inference, figure export, report, and PDF build."""
-    raw_dir = DATA_DIR / "raw_indices"
-    if download_indices or not raw_dir.exists() or len(list(raw_dir.glob("*.csv"))) < 18:
+    if download_indices:
         print("Downloading official NSE index PRI and TRI series from niftyindices.com (preserving manifest checksums)...")
         download_all(update_manifest=False)
+
+    raw_dir = DATA_DIR / "raw_indices"
+    if not raw_dir.is_dir() or len(list(raw_dir.glob("*.csv"))) < 18:
+        raise FileNotFoundError(
+            "The full pipeline requires 18 permitted local index CSVs in data/raw_indices. "
+            "See README.md for local replication and the partial audit command."
+        )
 
     print("1/5 Verifying audited event ledger and index SHA-256 manifests...")
     verify_audit_and_manifests(verify_raw_hashes=True)
@@ -41,7 +47,7 @@ def main() -> None:
     parser.add_argument(
         "--download",
         action="store_true",
-        help="Re-download all 18 official NSE PRI/TRI CSVs from niftyindices.com and verify against preserved manifest checksums before running analysis.",
+        help="Re-download the official index CSVs when you have written permission for automated collection.",
     )
     args = parser.parse_args()
     run_pipeline(download_indices=args.download)

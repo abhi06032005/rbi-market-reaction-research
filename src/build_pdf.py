@@ -20,6 +20,7 @@ from reportlab.platypus import (
     HRFlowable,
     Image,
     KeepTogether,
+    PageBreak,
     Paragraph,
     SimpleDocTemplate,
     Spacer,
@@ -73,7 +74,7 @@ def _draw_header_footer(canvas, doc) -> None:
         canvas.setFont("DJSans", 7.6)
         canvas.setFillColor(colors.HexColor("#555555"))
         canvas.drawString(0.65 * inch, height - 0.45 * inch, "Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026")
-        canvas.drawRightString(width - 0.65 * inch, height - 0.45 * inch, "Research Preprint")
+        canvas.drawRightString(width - 0.65 * inch, height - 0.45 * inch, "Research Audit Draft")
         canvas.setStrokeColor(colors.HexColor("#dddddd"))
         canvas.setLineWidth(0.5)
         canvas.line(0.65 * inch, height - 0.50 * inch, width - 0.65 * inch, height - 0.50 * inch)
@@ -331,6 +332,8 @@ def build_pdf() -> Path:
         if ln.startswith("## "):
             heading_txt = ln[3:].strip()
             in_references = heading_txt.lower() == "references"
+            if heading_txt.startswith("Appendix B:"):
+                story.append(PageBreak())
             story.append(Paragraph(_inline_markup(heading_txt), st_h2))
             i += 1
             continue
@@ -444,7 +447,7 @@ def build_pdf() -> Path:
             i = j
             continue
 
-        if ln.startswith("**Author:**") or ln.startswith("**Date:**") or ln.startswith("**Data Cutoff") or ln.startswith("**Repository") or ln.startswith("**Code & Data:**") or ln.startswith("**Keywords:**"):
+        if ln.startswith("**Author:**") or ln.startswith("**Date:**") or ln.startswith(("**Data cutoff:**", "**Status:**")) or ln.startswith("**Repository") or ln.startswith("**Code & Data:**") or ln.startswith("**Keywords:**"):
             story.append(Paragraph(_inline_markup(ln), st_meta))
             i += 1
             continue
@@ -456,7 +459,8 @@ def build_pdf() -> Path:
 
         if re.match(r"^(\-|\u2014|\d+\.)\s+", ln.strip()):
             cleaned = re.sub(r"^\-\s+", "• ", ln.strip())
-            story.append(Paragraph(_inline_markup(cleaned), st_ref if in_references else st_bullet))
+            entry = Paragraph(_inline_markup(cleaned), st_ref if in_references else st_bullet)
+            story.append(KeepTogether([entry]) if in_references else entry)
             i += 1
             continue
 

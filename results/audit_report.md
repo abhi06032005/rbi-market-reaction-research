@@ -1,5 +1,7 @@
 # Publication-Readiness Audit Report: Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026
 
+This report documents the original analysis. See the independent publication audit in the repository root for the source-qualified sample and publication decision.
+
 Programmatically generated from verified repository data (`data/audited_events.csv`, `data/event_source_audit.csv`, `data/rbi_bulletin_2023_ois.csv`, `data/index_manifest.csv`, and `results/tables/`).
 
 ## 1. Verified Facts and Quantitative Results
@@ -102,4 +104,4 @@ Programmatically generated from verified repository data (`data/audited_events.c
 - **Blocked URLs returning `HTTP 401/403` to automated `urllib` fetches**: `2` excluded MPC rows (`2020-03-27`, `2020-12-04`) and `1` pre-MPC row (`2016-04-05`) remain `unverified` (`HTTP 403` without an accessible pre-meeting mirror). Within the `40` `verified_pre_median` baseline, `4` Moneycontrol/NDTV `verified_source_url` links (`2016-10-04`, `2022-09-30`, `2024-02-08`, `2026-12-04`) return `HTTP 403` (their quoted counts were verified earlier); `2022-06-08` Moneycontrol `8649931` (`403`), `2023-10-06` Investing.com AU `2991313` (`403`), and `2024-10-09` Reuters `2024-10-07` (`401`) are verified via `HTTP 200` syndicated mirrors on ET BFSI, Financial Express, and Times of India.
 - **SSL chain errors on `indiatoday.in`**: Three accessible articles (`2019-06-06`, `2019-08-07`, `2024-06-07`) threw local CA certificate verification errors in plain Python `urllib`.
 - **Anti-bot challenge on 7 `rbidocs` PDFs**: Automated downloads of the December 2025–December 2026 policy PDFs were blocked by an anti-bot challenge; HTML press release pages confirmed the decisions.
-- **Independent human verification required**: Automated tests confirm internal numerical parity and accessible link quotes, but a line-by-line human review by the author of raw sources, code, and claims remains required before formal submission.
+- **Independent human verification required**: Automated tests confirm internal numerical parity, but a line-by-line human review by the author of raw sources, code, and claims remains required before formal submission.

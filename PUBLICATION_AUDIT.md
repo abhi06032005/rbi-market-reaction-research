@@ -1,0 +1,52 @@
+# Independent publication audit
+
+**Decision: MAJOR REVISION REQUIRED**  
+**Audit date:** December 9, 2026  
+**Research freeze reviewed:** `61ec5ce`
+
+The proposed contribution is a reproducible extension of India’s poll-based repo-rate literature. The research can support statements about close-to-close associations in the observed sample. A public preprint still needs complete permitted price histories, a full independent rebuild and a decision on the permitted distribution of the existing return panels and derived exhibits.
+
+## What the evidence established
+
+| Area | Status | Evidence and action |
+|---|---|---|
+| RBI dates, rates and changes | PASS | Matched all 63 dated decisions to the RBI’s event-specific resolutions assembled from 11 fiscal-year archives. Checked consecutive rates and the starting rate. The 64th numbered MPC meeting was the December 2026 decision. The November 3, 2022 meeting concerned a statutory report and had no public rate decision. |
+| Exact announcement times | UNVERIFIED | Row-level statuses distinguish the stated schedules from exact release evidence. Many minutes remain unverified, and an official scheduled time does not establish the precise moment the repo decision became public. May 4, 2022 was an intraday announcement at about 14:00 IST. August 6, 2020 was scheduled for noon, correcting the ledger’s 10:00 value without shifting Day 0. |
+| Economist polls | PASS for 38, UNVERIFIED for 2 | The source-qualified baseline excludes October 5, 2018 and August 6, 2020. The first article counts people expecting any hike but does not establish a median hike of exactly 25 bp. The second reports an approximate majority for a cut, omits the sample size, and competes with a contemporaneous poll predicting a hold. The frozen 40-row comparison is retained. |
+| Moneycontrol September 2022 | PASS | The original publisher metadata reports first publication at 14:08:03 and modification at 19:42:14 IST on September 28. Both precede the September 30 decision. All 20 forecasters expected the 50 bp hike. |
+| April 2026 ceasefire | PASS | Reuters reported a ceasefire, falling crude prices and strong Asian equity gains before the close. The Nifty 50 had already risen 3.45% by 10:11 IST. Independently reported closing prices confirm the close-to-close move. The draft reports the sensitivity and retains the meeting in the baseline. |
+| Index histories | PASS for 11, UNVERIFIED for 7 | Eleven fresh files matched original SHA-256 hashes. This covered six PRI and five TRI series. Hash equality verifies the frozen normalized files. An exchange-wide calendar and full third-party price history remain unverified. |
+| OIS transcription | PASS | All 19 Box III.2 and 41 Bulletin Table 1 entries agree with the published changes and excess returns, including the Bulletin’s one pre-MPC row. Both tables group March 27, 2020 under fiscal 2020–21. The Gregorian date is confirmed by the resolution. Table 1 supplies the numeric study series. The values are retrospective, in basis points, and the project reverses the ER sign for its tightening-positive proxy. Underlying contract data were unavailable. |
+| Full clean build | UNVERIFIED | Installed the pinned environment from scratch. The independent audit ran on the available 11 histories. The all-index build requires the other seven permitted histories. |
+| Data and quotation rights | UNVERIFIED | Nifty Indices terms require written permission for automated collection and use of site material. NSE Data’s non-display policy addresses external redistribution of derived data. No applicable permission or licence was supplied. Long poll excerpts were removed from the working audit ledger. The supplied research inputs and original history remain preserved. |
+
+For individual evidence, source URLs, discrepancies, corrections and remaining limitations see [SOURCE_VERIFICATION.csv](SOURCE_VERIFICATION.csv). The PASS designation for a source claim records the evidence actually checked. See [REPRODUCIBILITY_REPORT.md](REPRODUCIBILITY_REPORT.md) for statistical and internal replication checks.
+
+## Statistical assessment
+
+The 38-meeting Nifty 50 gap was **−0.384 percentage points**, unexpected minus expected. The 95% BCa interval was [−0.831, −0.078]. The two-sided permutation test gave p = 0.127 and Welch gave p = 0.051. These results are sensitive to the sample and reference assumptions. The April 8 omission gives −0.264 pp and a BCa interval of [−0.555, +0.017]. This does not support a general claim that surprise decisions generate smaller moves.
+
+Day 0 signed estimates are imprecise. The Day −1 signed slope in the qualified sample was −0.566 pp per +25 bp (HC3 Student t p = 0.00031, exploratory). Its nominal p-value stayed below 0.003 in the single-row exclusions. The pre-event result warrants investigation of anticipation and common news. Source selection, changing rate regimes and event dependence remain plausible. The paper avoids causal attribution to the repo change.
+
+Day 0 and later-window estimates have separate denominators. Full details are in the robustness tables. Source-label exclusions are imperfect because publishers may syndicate a different provider. There is one unexpected decision left after excluding Reuters-labeled sources. Inference for that comparison is too sparse. The 2020–2021 omission and early/recent split preserve the negative absolute-return gap in the qualified sample. Signed slopes and inference vary across periods. The two-month OIS checks are separate from the poll study and remain particularly sensitive to off-cycle events.
+
+## Publication blockers
+
+1. Obtain rights covering the source histories and determine what may be distributed, including the existing event-level returns and exhibits.
+2. Replicate all 18 histories in a clean checkout. Verify the remaining seven hashes, cover missing or special sessions against official calendars and resolve any differences from an independent price source.
+3. Complete source-level timing checks wherever same-day sequencing or ambiguous trading-session mapping matters. Investigate the Day −1 association with a design fixed before further testing.
+4. Have the author verify source interpretations and review the exact submission version. AI-assisted research and checks do not constitute peer review or independent human verification.
+
+## Ratings
+
+| Criterion | Score |
+|---|---:|
+| Factual accuracy | 7/10 |
+| Data integrity | 6/10 |
+| Statistical validity | 6/10 |
+| Research contribution | 6/10 |
+| Reproducibility | 5/10 |
+| Writing quality | 7/10 |
+| Publication readiness | 4/10 |
+
+The scores apply to the audit draft and its current evidence. Existing work on Indian target and path factors narrows the contribution to the updated poll-based comparison and its documented coverage.

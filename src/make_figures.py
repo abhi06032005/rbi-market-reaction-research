@@ -226,7 +226,7 @@ def make_fig3_abs_returns(ret_pri: pd.DataFrame, abs_sum: pd.DataFrame, non_even
     n_e = int(d0["n_hold"].iloc[0])
     ax.bar(x - w, d0["mean_abs_surprise"], width=w, color="#c0392b", alpha=0.72, edgecolor="#333333", lw=0.6, label=f"Unexpected Decision (n={n_u}, Mean)")
     ax.bar(x, d0["mean_abs_hold"], width=w, color="#2980b9", alpha=0.72, edgecolor="#333333", lw=0.6, label=f"Expected Decision (n={n_e}, Mean)")
-    ax.bar(x + w, ne["mean_abs_ret"], width=w, color="#95a5a6", alpha=0.80, edgecolor="#333333", lw=0.6, label=f"Non-Event Weekdays (n={int(ne['n_non_event_days'].iloc[0])}, Mean)")
+    ax.bar(x + w, ne["mean_abs_ret"], width=w, color="#95a5a6", alpha=0.80, edgecolor="#333333", lw=0.6, label=f"Non-Event Sessions (n={int(ne['n_non_event_days'].iloc[0])}, Mean)")
 
     ax.set_xticks(x)
     ax.set_xticklabels([INDEX_LABELS[s].replace("Nifty ", "") for s in ALL_SLUGS], rotation=20, ha="right")
