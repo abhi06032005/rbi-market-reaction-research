@@ -13,7 +13,7 @@
 
 ## Abstract
 
-We examine whether unexpected changes in the Reserve Bank of India's repo rate are associated with larger movements in Indian equities. We matched 63 Monetary Policy Committee decisions from October 2016 through December 2026 to official resolutions. An independent check retained 38 of the original 40 economist polls. In those 38 meetings, average absolute Nifty 50 returns were 0.40% on unexpected-decision days and 0.78% on expected-decision days. The difference was −0.38 percentage points. The bootstrap interval excluded zero, although the Welch and permutation tests did not reject equality. Excluding April 8, 2026, when a US–Iran ceasefire coincided with a broad rally, reduced the gap and the interval included zero. We find no statistically significant evidence that unexpected decisions are associated with larger announcement-day moves. Signed estimates are imprecise and a pre-announcement association cautions against a causal interpretation. We discuss retrospective swaps separately because they incorporate subsequent interest rates. Fresh index histories were verified for 11 of 18 series, and redistribution rights remain unresolved.
+We examine whether unexpected changes in the Reserve Bank of India's repo rate are associated with larger movements in Indian equities. We matched 63 Monetary Policy Committee decisions from October 2016 through December 2026 to official resolutions. An independent check retained 38 of the original 40 economist polls. In those 38 meetings, average absolute Nifty 50 returns were 0.40% on unexpected-decision days and 0.78% on expected-decision days. The difference was −0.38 percentage points. The bootstrap interval excluded zero, although the Welch and permutation tests did not reject equality. All 38 meetings, including April 8, 2026, enter the main analysis. In a separate sensitivity that omits April 8, the gap was −0.26 points and the interval included zero. Ceasefire news that day is a potential confounder. We find no statistically significant evidence that unexpected decisions are associated with larger announcement-day moves. Signed estimates are imprecise and a pre-announcement association cautions against a causal interpretation. We discuss retrospective swaps separately because they incorporate subsequent interest rates. Fresh index histories were verified for 11 of 18 series, and redistribution rights remain unresolved.
 
 ---
 
@@ -137,14 +137,35 @@ Four practical deviations from `METHODOLOGY.md` are documented transparently:
 
 ## 4. Results
 
-### 4.1 Independently Recalculated Baseline
+### 4.1 Main Analysis and April 8 Sensitivity
 
-In the 38 source-qualified meetings, 12 decisions differed from the poll median and 26 matched it. The mean absolute Nifty 50 return was 0.40% versus 0.78%, a difference of −0.38 percentage points. The 95% BCa interval was [−0.83, −0.08] pp. The two-sided permutation and Welch results were less conclusive (p = 0.127 and p = 0.051), and the tests make different assumptions. The signed slope was −0.15 pp per +25 bps (HC3 Student t p = 0.358). The Nifty Bank absolute-return gap was −0.30 pp (BCa interval [−1.01, +0.12] pp).
+The main analysis retains all 38 verified poll meetings, including April 8, 2026. The separate sensitivity omits that meeting alone because a two-week US–Iran ceasefire coincided with the RBI decision. The repo rate stayed at 5.25%, as expected. Reuters reported that oil prices fell, Asian equities rallied and the Nifty 50 was up 3.45% at 10:11 IST. The U.S. presidential statement and European Council statement corroborate the ceasefire announcement. Associated Press independently reported lower oil prices and an Asian rally. NDTV Profit reported the Nifty 50 up as much as 3.5% at 09:15 IST and the RBI decision at 10:00 IST. India’s Department of Investment and Public Asset Management records closes of 23,123.65 and 23,997.35, a 3.78% increase. The timing identifies the ceasefire news as a potential confounder. Daily closes cannot establish how much of the move came from the ceasefire, the RBI announcement or other news.
 
-The April 8, 2026 decision matched the poll, and the Nifty 50 rose 3.78%. Reuters reported a US–Iran ceasefire, falling crude prices and a regional equity rally that morning. Removing April 8 from the 38-meeting sample changed the gap to −0.26 pp (BCa interval [−0.55, +0.02] pp). The estimate measures a close-to-close association and cannot allocate the rally between the policy decision and concurrent news.
+[Reuters](https://www.marketscreener.com/news/indian-shares-hold-gains-after-rbi-rate-pause-iran-ceasefire-lifts-sentiment-ce7e50dada81f02d) | [RBI resolution](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62514) | [U.S. statement](https://www.govinfo.gov/content/pkg/DCPD-202600236/html/DCPD-202600236.htm) | [European Council statement](https://www.consilium.europa.eu/en/press/press-releases/2026/04/08/leaders-statement-on-the-two-week-ceasefire-concluded-between-the-united-states-and-iran/) | [Associated Press](https://halifax.citynews.ca/2026/04/08/asian-benchmarks-jump-after-oil-prices-sink-in-response-to-the-iran-ceasefire/) | [NDTV Profit](https://www.ndtvprofit.com/markets/stock-market-live-updates-share-market-news-today-sensex-nifty-gift-nifty-us-iran-ceasefire-impact-q4-updates-rbi-mpc-rate-decision-fno-11326010) | [April 7 close](https://dipam.gov.in/resources/pdf/publication/Market_Monitor-07.04.2026.pdf) | [April 8 close](https://dipam.gov.in/dipam_docs/mrktMnitr/Market_Monitor-09.04.2026.pdf)
 
-![Nifty 50 announcement-day sensitivities](../results/figures/nifty50_day0_sensitivity.png)
-*Figure S1. Difference in mean absolute Nifty 50 returns across specified samples, with 95% BCa intervals. Negative values indicate smaller average moves on unexpected days.*
+| Nifty 50, announcement day | Main analysis | Sensitivity excluding April 8 |
+|---|---:|---:|
+| Meetings | 38 | 37 |
+| Unexpected / expected | 12 / 26 | 12 / 25 |
+| Mean absolute return, unexpected | 0.397% | 0.397% |
+| Mean absolute return, expected | 0.780% | 0.660% |
+| Difference, unexpected minus expected | −0.384 pp | −0.264 pp |
+| 95% BCa bootstrap interval | [−0.831, −0.078] pp | [−0.555, +0.017] pp |
+| Welch p-value, two-sided | 0.051 | 0.089 |
+| Permutation p-value, two-sided | 0.127 | 0.140 |
+
+*Table S1. Nifty 50 announcement-day absolute returns. The difference is in percentage points (pp). Both columns use the same estimation and testing methods.*
+
+April 8 was an expected decision with a large return. Omitting it lowers the expected group’s mean from 0.780% to 0.660% and leaves the unexpected group’s mean unchanged. The estimated gap moves 0.120 pp toward zero. The bias-corrected and accelerated (BCa) bootstrap resamples observations within each group. Changing the expected group changes the center and shape of that resampling distribution. The interval narrows and its upper bound crosses zero.
+
+Welch’s test estimates uncertainty using the variance of each group. The permutation test shuffles group labels and assumes they are exchangeable under the null. Neither test is the direct counterpart of the BCa interval, so their 5% decisions can differ. The full-sample Welch p-value is just above 0.05. Both tests remain above 0.05 in the sensitivity. Taken together, these checks show how much a large return on one day can affect a daily comparison. They provide no basis for attributing the day’s return exclusively to monetary policy.
+
+We reran the comparison after omitting each of the 26 expected and each of the 12 unexpected meetings in turn. April 8 moved the gap most toward zero. Omitting June 6, 2025, an unexpected decision, moved it most away from zero, to −0.440 pp. All 38 meetings remain in the main estimate. The omission checks measure influence without selecting a sample by its p-value.
+
+![Nifty 50 main estimate and April 8 sensitivity](../results/figures/nifty50_day0_sensitivity.png)
+*Figure S1. Mean absolute return differences with 95% BCa intervals. The first two rows show the main analysis and the April 8 sensitivity.*
+
+In the main sample, the signed Nifty 50 slope was −0.15 pp per +25 bps (HC3 Student t p = 0.358). The Nifty Bank absolute-return gap was −0.30 pp (BCa interval [−1.01, +0.12] pp).
 
 The non-event Nifty 50 benchmark is 0.663% across 1,975 sessions, which include eight special weekend sessions. A literal weekday restriction gives 0.665% across 1,967 sessions. The source-qualified included and excluded meetings averaged 0.659% and 0.740%, respectively. The order reverses relative to the original coverage comparison.
 
@@ -262,7 +283,7 @@ Five limitations govern interpretation:
 
 ## 7. Conclusion
 
-We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. Some methods suggest smaller moves on unexpected days, and the size and uncertainty of that estimate depend on the sample and the April 2026 observation. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
+We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. The all-38 main analysis gives a gap of −0.384 pp (95% BCa [−0.831, −0.078]). The separate 37-meeting April 8 sensitivity gives −0.264 pp (95% BCa [−0.555, +0.017]). Welch and permutation p-values exceed 0.05 in both analyses. The ceasefire was concurrent news that may have affected equities independently of the RBI decision. Close-to-close returns cannot isolate its contribution or the effect of monetary policy. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
 
 **AI Assistance.** AI tools assisted with source retrieval and checking, writing, statistical coding, analysis and production. The audit describes the checks actually performed. The article has not undergone external peer review, and the author remains responsible for submission.
 

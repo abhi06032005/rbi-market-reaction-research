@@ -285,6 +285,15 @@ def audit(output: Path) -> None:
     for _, group in frame[sector].groupby(["series_type", "specification", "outcome"]):
         frame.loc[group.index, "p_t_holm_sectors"] = multipletests(group["p_t_hc3"], method="holm")[1]
     frame.to_csv(output / "sensitivity.csv", index=False)
+    market_day0 = frame.query("series_type == 'PRI' and slug == 'nifty_50' and outcome == 'day0'")
+    comparison = market_day0.set_index("specification").loc[
+        ["independently_verified", "verified_exclude_2026_04_08"],
+        ["n_expected", "n_unexpected", "mean_abs_expected", "mean_abs_unexpected",
+         "gap_pp", "bca_low", "bca_high", "welch_p", "permutation_p"],
+    ].copy()
+    comparison[["n_expected", "n_unexpected"]] = comparison[["n_expected", "n_unexpected"]].astype(int)
+    comparison.insert(0, "n_total", comparison["n_expected"] + comparison["n_unexpected"])
+    comparison.to_csv(output / "nifty50_baseline_and_april8.csv")
     pd.DataFrame(influences).to_csv(output / "leave_one_event_out.csv", index=False)
     pd.DataFrame(selection).to_csv(output / "selection.csv", index=False)
     pd.DataFrame(compare).to_csv(output / "return_reconciliation.csv", index=False)
@@ -292,9 +301,9 @@ def audit(output: Path) -> None:
 
 
 def plot_sensitivity(frame: pd.DataFrame, output: Path) -> None:
-    labels = {"original_poll": "Original poll sample",
-              "independently_verified": "Source-qualified poll sample",
-              "verified_exclude_2026_04_08": "Source-qualified, excluding April 8, 2026",
+    labels = {"independently_verified": "Main analysis (all verified meetings)",
+              "verified_exclude_2026_04_08": "Sensitivity: omit April 8, 2026",
+              "original_poll": "Original poll sample",
               "early_through_2021": "Original sample through 2021",
               "recent_from_2022": "Original sample from 2022",
               "exclude_2020_2021": "Original sample, excluding 2020–2021",
@@ -304,9 +313,12 @@ def plot_sensitivity(frame: pd.DataFrame, output: Path) -> None:
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
     y = range(len(data))
     ax.axvline(0, color="#8b939f", linewidth=1, linestyle="--")
-    ax.hlines(y, data["bca_low"], data["bca_high"], color="#306384", linewidth=1.6)
-    ax.scatter(data["gap_pp"], y, color="#12354f", s=28, zorder=3)
-    ax.set_yticks(list(y), [labels[key] for key in data.index])
+    focus = data.index.isin(["independently_verified", "verified_exclude_2026_04_08"])
+    colors = np.where(focus, "#086078", "#697989")
+    ax.hlines(y, data["bca_low"], data["bca_high"], color=colors, linewidth=1.7)
+    ax.scatter(data["gap_pp"], y, color=colors, s=30, zorder=3)
+    counts = data["n_expected"] + data["n_unexpected"]
+    ax.set_yticks(list(y), [f"{labels[key]} (n={int(counts.loc[key])})" for key in data.index])
     ax.tick_params(axis="y", length=0)
     ax.set_xlabel("Unexpected minus expected mean absolute return (percentage points)")
     ax.set_title("Nifty 50 announcement-day moves", loc="left", fontweight="bold")

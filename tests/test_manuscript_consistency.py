@@ -88,9 +88,9 @@ def test_required_deliverables_and_pdf_metadata() -> None:
 def test_manuscript_tables_match_source_data_cell_by_cell() -> None:
     ms_text = (PAPER_DIR / "manuscript.md").read_text(encoding="utf-8").replace(r"\%", "%")
     tables = _parse_markdown_tables(ms_text)
-    assert len(tables) == 7, f"Expected 7 tables in manuscript.md, found {len(tables)}"
-
-    t1, t2_ann, t3_abs, t4_ev, t5_reg, ta1, ta2 = tables
+    assert len(tables) == 8
+    t1, t2_ann, comparison, t3_abs, t4_ev, t5_reg, ta1, ta2 = tables
+    assert comparison["header"][0] == "Nifty 50, announcement day"
 
     # --- Table 1: Audit Classification & Retrospective OIS Proxy Counts ---
     with (DATA_DIR / "audited_events.csv").open("r", encoding="utf-8") as f:

@@ -5,7 +5,7 @@
 
 **Publication decision:** MAJOR REVISION REQUIRED
 
-This study examines how the gap between the Reserve Bank of India's policy repo rate and the economist poll median relates to daily Indian equity returns. The published RBI resolution record covers 63 decisions. The independent review supports 38 of the 40 poll rows used in the original analysis. In the source-qualified sample, the mean absolute Nifty 50 Day 0 gap was −0.38 pp, unexpected minus expected. The April 8, 2026 ceasefire-day sensitivity reduces it to −0.26 pp. This is an audit draft.
+This study examines how the gap between the Reserve Bank of India's policy repo rate and the economist poll median relates to daily Indian equity returns. The published RBI resolution record covers 63 decisions. The independent review supports 38 of the 40 poll rows used in the original analysis. In the source-qualified sample, the mean absolute Nifty 50 Day 0 gap was −0.38 pp, unexpected minus expected. All 38 verified meetings enter that main estimate. A separate sensitivity omits April 8, 2026 and gives −0.26 pp. The concurrent US–Iran ceasefire is a potential confounder. This is an audit draft.
 
 The original analysis contains 14 surprises (8 tightening and 6 easing) and 26 expected decisions. Original Nifty 50 mean absolute returns across included and excluded meetings were 0.715% and 0.649%. These figures refer to the original 40/23 split. The audit reports its separate coverage, Welch results, and small-sample HC3 reference tests. The RBI Box and Bulletin OIS series are retrospective and remain separate from polls.
 
@@ -15,6 +15,7 @@ The original analysis contains 14 surprises (8 tightening and 6 easing) and 26 e
 - [Source verification ledger](SOURCE_VERIFICATION.csv)
 - [Reproducibility report and statistical checks](REPRODUCIBILITY_REPORT.md)
 - [Manuscript source](paper/manuscript.md) and [audit PDF](paper/manuscript.pdf)
+- [Main analysis and April 8 side by side](results/tables/nifty50_baseline_and_april8.csv)
 - [Independent sensitivity table](results/tables/independent_sensitivity.csv) and [return reconciliation](results/tables/independent_return_reconciliation.csv)
 
 ## Reproduce with permitted local histories
@@ -43,6 +44,7 @@ To fully regenerate the original analysis tables and figures, supply all 18 perm
 To refresh the independent audit tables and figure from local histories:
 
 ```powershell
+Copy-Item .\audit-local\nifty50_baseline_and_april8.csv .\results\tables\nifty50_baseline_and_april8.csv
 Copy-Item .\audit-local\sensitivity.csv .\results\tables\independent_sensitivity.csv
 Copy-Item .\audit-local\return_reconciliation.csv .\results\tables\independent_return_reconciliation.csv
 Copy-Item .\audit-local\nifty50_day0_sensitivity.png .\results\figures\nifty50_day0_sensitivity.png

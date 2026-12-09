@@ -40,6 +40,25 @@ def test_source_qualified_results_match_manuscript() -> None:
     assert baseline["bca_high"] < 0 < exclusion["bca_high"]
     assert baseline["welch_p"] > 0.05 and baseline["permutation_p"] > 0.05
     manuscript = (ROOT / "paper" / "manuscript.md").read_text(encoding="utf-8")
-    for row in (baseline, exclusion):
-        as_text = f"{row['gap_pp']:.2f}".replace("-", "−")
-        assert as_text in manuscript
+    comparison = pd.read_csv(
+        ROOT / "results" / "tables" / "nifty50_baseline_and_april8.csv", index_col="specification"
+    )
+    assert list(comparison.index) == [baseline.name, exclusion.name]
+    assert comparison["n_total"].tolist() == [38, 37]
+    assert comparison["mean_abs_unexpected"].nunique() == 1
+    for result in (baseline, exclusion):
+        dedicated = comparison.loc[result.name].drop("n_total")
+        pd.testing.assert_series_equal(dedicated, result[dedicated.index], check_dtype=False)
+
+    def fmt(value: float) -> str:
+        return f"{value:.3f}".replace("-", "−")
+
+    for name, result in (
+        ("Mean absolute return, unexpected", lambda r: f"{fmt(r['mean_abs_unexpected'])}%"),
+        ("Mean absolute return, expected", lambda r: f"{fmt(r['mean_abs_expected'])}%"),
+        ("Difference, unexpected minus expected", lambda r: f"{fmt(r['gap_pp'])} pp"),
+        ("95% BCa bootstrap interval", lambda r: f"[{fmt(r['bca_low'])}, {r['bca_high']:+.3f}] pp".replace("-", "−")),
+        ("Welch p-value, two-sided", lambda r: fmt(r["welch_p"])),
+        ("Permutation p-value, two-sided", lambda r: fmt(r["permutation_p"])),
+    ):
+        assert f"| {name} | {result(baseline)} | {result(exclusion)} |" in manuscript

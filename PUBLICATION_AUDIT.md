@@ -24,7 +24,24 @@ For individual evidence, source URLs, discrepancies, corrections and remaining l
 
 ## Statistical assessment
 
-The 38-meeting Nifty 50 gap was **−0.384 percentage points**, unexpected minus expected. The 95% BCa interval was [−0.831, −0.078]. The two-sided permutation test gave p = 0.127 and Welch gave p = 0.051. These results are sensitive to the sample and reference assumptions. The April 8 omission gives −0.264 pp and a BCa interval of [−0.555, +0.017]. This does not support a general claim that surprise decisions generate smaller moves.
+The main analysis includes all 38 verified poll meetings. The 37-meeting April 8 omission is a separate sensitivity.
+
+| Nifty 50, announcement day | Main analysis | Sensitivity excluding April 8 |
+|---|---:|---:|
+| Meetings | 38 | 37 |
+| Unexpected / expected | 12 / 26 | 12 / 25 |
+| Mean absolute return, unexpected | 0.397% | 0.397% |
+| Mean absolute return, expected | 0.780% | 0.660% |
+| Difference, unexpected minus expected | −0.384 pp | −0.264 pp |
+| 95% BCa bootstrap interval | [−0.831, −0.078] pp | [−0.555, +0.017] pp |
+| Welch p-value, two-sided | 0.051 | 0.089 |
+| Permutation p-value, two-sided | 0.127 | 0.140 |
+
+April 8 was an expected decision with a 3.78% close-to-close move. The reported ceasefire and oil-price drop preceded the RBI decision. A large share of the daily increase was already visible before the live rate announcement. This establishes concurrent news as a potential confounder. It does not identify what caused the observed move. [Contemporaneous Reuters report](https://www.marketscreener.com/news/indian-shares-hold-gains-after-rbi-rate-pause-iran-ceasefire-lifts-sentiment-ce7e50dada81f02d) · [U.S. statement](https://www.govinfo.gov/content/pkg/DCPD-202600236/html/DCPD-202600236.htm) · [European Council statement](https://www.consilium.europa.eu/en/press/press-releases/2026/04/08/leaders-statement-on-the-two-week-ceasefire-concluded-between-the-united-states-and-iran/) · [Associated Press market report](https://halifax.citynews.ca/2026/04/08/asian-benchmarks-jump-after-oil-prices-sink-in-response-to-the-iran-ceasefire/) · [NDTV Profit live chronology](https://www.ndtvprofit.com/markets/stock-market-live-updates-share-market-news-today-sensex-nifty-gift-nifty-us-iran-ceasefire-impact-q4-updates-rbi-mpc-rate-decision-fno-11326010) · [RBI resolution](https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=62514)
+
+Leaving out April 8 lowers the expected group’s mean by 0.120 pp and leaves the unexpected mean unchanged. The BCa procedure resamples each group to estimate uncertainty, so its interval changes with the sample and crosses zero after the omission. Welch uses group-specific variance and a t reference distribution. The permutation test uses a distribution from shuffling labels. Neither test inverts the BCa interval, and both p-values stay above 0.05 in both columns.
+
+The same leave-one-out calculation covered every expected and unexpected meeting. Among expected meetings, the April 8 omission moved the gap closest to zero. Among unexpected meetings, omitting June 6, 2025 changed it most in absolute terms, from −0.384 to −0.440 pp. These checks are diagnostics. The verified sample remains intact.
 
 Day 0 signed estimates are imprecise. The Day −1 signed slope in the qualified sample was −0.566 pp per +25 bp (HC3 Student t p = 0.00031, exploratory). Its nominal p-value stayed below 0.003 in the single-row exclusions. The pre-event result warrants investigation of anticipation and common news. Source selection, changing rate regimes and event dependence remain plausible. The paper avoids causal attribution to the repo change.
 

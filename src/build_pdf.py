@@ -186,6 +186,7 @@ def _inline_markup(text: str, header: bool = False) -> str:
     c = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", c)
     c = re.sub(r"\*([^\*]+)\*", r"<i>\1</i>", c)
 
+    c = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" color="#1f4e78">\1</a>', c)
     for idx, rendered in enumerate(math_blocks):
         c = c.replace(f"@@MATH{idx}@@", rendered)
     return c
