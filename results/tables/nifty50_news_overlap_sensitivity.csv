@@ -1,0 +1,5 @@
+specification,n_total,n_unexpected,n_expected,mean_abs_unexpected,mean_abs_expected,gap_pp,bca_low,bca_high,welch_p,permutation_p
+baseline,38,12,26,0.396551,0.780389,-0.383838,-0.830915,-0.077757,0.050647,0.127087
+ceasefire_only,37,12,25,0.396551,0.660469,-0.263918,-0.554875,0.017414,0.088655,0.139786
+seven_preliminary_flags,31,12,19,0.396551,0.477621,-0.081070,-0.350189,0.181895,0.566895,0.585241
+expanded_flags,29,11,18,0.355586,0.492751,-0.137166,-0.405235,0.139087,0.345688,0.385161
