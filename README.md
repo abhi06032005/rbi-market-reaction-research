@@ -9,6 +9,10 @@ This study examines how the gap between the Reserve Bank of India's policy repo 
 
 The original analysis contains 14 surprises (8 tightening and 6 easing) and 26 expected decisions. Original Nifty 50 mean absolute returns across included and excluded meetings were 0.715% and 0.649%. These figures refer to the original 40/23 split. The audit reports its separate coverage, Welch results, and small-sample HC3 reference tests. The RBI Box and Bulletin OIS series are retrospective and remain separate from polls.
 
+## December 12 preliminary news-overlap update
+
+The baseline is unchanged. The seven-date exploratory exclusion yields −0.081 pp; an expanded nine-date exclusion including an unexpected decision yields −0.137 pp. Both confidence intervals cross zero. [News audit](NEWS_OVERLAP_AUDIT.md) · [Source ledger](data/news_overlap_audit.csv) · [Aggregate results](results/tables/nifty50_news_overlap_sensitivity.csv). The Markdown manuscript is revised; the existing PDF predates this update and must be rebuilt before submission. This partial post-hoc screen is not publication clearance.
+
 ## Evidence and results
 
 - [Publication audit and ratings](PUBLICATION_AUDIT.md)
