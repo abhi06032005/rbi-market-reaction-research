@@ -67,3 +67,19 @@ Day 0 and later-window estimates have separate denominators. Full details are in
 | Publication readiness | 4/10 |
 
 The scores apply to the audit draft and its current evidence. Existing work on Indian target and path factors narrows the contribution to the updated poll-based comparison and its documented coverage.
+
+
+## December 12 addendum: concurrent news
+
+The preliminary news review found additional plausible non-RBI influences: DHFL credit stress (June 6, 2019), Omicron relief (December 8, 2021), overnight Powell remarks (February 8, 2023), election aftermath (June 7, 2024), yen carry-trade unwinding (August 8, 2024), and US tariffs (April 9, 2025), in addition to the April 8, 2026 ceasefire. All seven were expected decisions. A broader diagnostic adds the global equity rout (February 7, 2018) and US-China trade tensions (August 7, 2019), the latter an unexpected decision. The source ledger records contemporaneous reporting and timing limitations.
+
+| Specification | n (unexpected / expected) | Gap (pp) | 95% BCa interval (pp) | Welch p | Permutation p |
+|---|---:|---:|---:|---:|---:|
+| All verified meetings | 38 (12 / 26) | −0.384 | [−0.831, −0.078] | 0.051 | 0.127 |
+| Exclude April 8, 2026 | 37 (12 / 25) | −0.264 | [−0.555, +0.017] | 0.089 | 0.140 |
+| Exclude seven initial flagged dates | 31 (12 / 19) | −0.081 | [−0.350, +0.182] | 0.567 | 0.585 |
+| Expanded nine-date exclusion | 29 (11 / 18) | −0.137 | [−0.405, +0.139] | 0.346 | 0.385 |
+
+We apply the existing statistical procedure to the frozen Nifty 50 return panel: 10,000 BCa bootstrap and absolute-gap permutation draws, seed 20261207, and Welch's unequal-variance test. The gap magnitude falls by about 79% in the seven-date diagnostic and 64% in the expanded diagnostic; both intervals cross zero. The exclusions are exploratory and post hoc. Only 15 of 63 MPC dates have preliminary source notes, including two outside the primary sample and four context-only dates; 48 are explicitly unscreened. We do not interpret these results as causal estimates or a systematic control for news. The baseline remains unchanged. A common, outcome-blind review of all decision dates, with documented event timing, is needed to improve this diagnostic.
+
+See [preliminary news audit](NEWS_OVERLAP_AUDIT.md). The publication decision remains MAJOR REVISION REQUIRED; the existing PDF predates this addendum.
