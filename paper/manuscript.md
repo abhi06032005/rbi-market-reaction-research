@@ -1,9 +1,9 @@
 # Unexpected RBI Repo Rate Decisions and Indian Equity Returns: Evidence from 2016–2026
 
 **Author:** Abhijeet Nayak  
-**Date:** December 9, 2026  
+**Date:** December 12, 2026  
 **Data cutoff:** December 4, 2026 (index closes). Independent audit through December 9, 2026.  
-**Status:** Audit draft. Publication clearance pending.
+**Status:** Audit draft with preliminary concurrent-news sensitivity. Publication clearance pending.
 
 **Keywords:** Reserve Bank of India, Monetary Policy Committee, repo rate surprises, economist polls, Overnight Indexed Swaps, Indian stock market, sector returns, event study  
 **Repository:** https://github.com/abhi06032005/rbi-market-reaction-research  
@@ -13,7 +13,7 @@
 
 ## Abstract
 
-We examine whether unexpected changes in the Reserve Bank of India's repo rate are associated with larger movements in Indian equities. We matched 63 Monetary Policy Committee decisions from October 2016 through December 2026 to official resolutions. An independent check retained 38 of the original 40 economist polls. In those 38 meetings, average absolute Nifty 50 returns were 0.40% on unexpected-decision days and 0.78% on expected-decision days. The difference was −0.38 percentage points. The bootstrap interval excluded zero, although the Welch and permutation tests did not reject equality. All 38 meetings, including April 8, 2026, enter the main analysis. In a separate sensitivity that omits April 8, the gap was −0.26 points and the interval included zero. Ceasefire news that day is a potential confounder. We find no statistically significant evidence that unexpected decisions are associated with larger announcement-day moves. Signed estimates are imprecise and a pre-announcement association cautions against a causal interpretation. We discuss retrospective swaps separately because they incorporate subsequent interest rates. Fresh index histories were verified for 11 of 18 series, and redistribution rights remain unresolved.
+We examine whether unexpected changes in the Reserve Bank of India's repo rate are associated with larger movements in Indian equities. We matched 63 Monetary Policy Committee decisions from October 2016 through December 2026 to official resolutions. An independent check retained 38 of the original 40 economist polls. In those 38 meetings, average absolute Nifty 50 returns were 0.40% on unexpected-decision days and 0.78% on expected-decision days. The difference was −0.38 percentage points. The bootstrap interval excluded zero, although the Welch and permutation tests did not reject equality. All 38 meetings, including April 8, 2026, enter the main analysis. In a separate sensitivity that omits April 8, the gap was −0.26 points and the interval included zero. Ceasefire news that day is a potential confounder. A preliminary seven-date news exclusion gives −0.08 pp (95% BCa [−0.35, +0.18]); an expanded nine-date exclusion gives −0.14 pp [−0.41, +0.14]. Both diagnostics are exploratory. We find no statistically significant evidence that unexpected decisions are associated with larger announcement-day moves. Signed estimates are imprecise and a pre-announcement association cautions against a causal interpretation. We discuss retrospective swaps separately because they incorporate subsequent interest rates. Fresh index histories were verified for 11 of 18 series, and redistribution rights remain unresolved.
 
 ---
 
@@ -165,6 +165,21 @@ We recalculated the gap, BCa interval and both p-values after omitting each expe
 ![Nifty 50 main estimate and April 8 sensitivity](../results/figures/nifty50_day0_sensitivity.png)
 *Figure 3. Differences in mean absolute return with 95% BCa intervals. A negative gap means smaller moves on unexpected-decision days. The first two rows compare the complete verified sample with the April 8 omission. The remaining rows show other comparisons.*
 
+### 4.1.1 Exploratory concurrent-news sensitivity
+
+The preliminary news review found additional plausible non-RBI influences: DHFL credit stress (June 6, 2019), Omicron relief (December 8, 2021), overnight Powell remarks (February 8, 2023), election aftermath (June 7, 2024), yen carry-trade unwinding (August 8, 2024), and US tariffs (April 9, 2025), in addition to the April 8, 2026 ceasefire. All seven were expected decisions. A broader diagnostic adds the global equity rout (February 7, 2018) and US-China trade tensions (August 7, 2019), the latter an unexpected decision. The source ledger records contemporaneous reporting and timing limitations.
+
+| Specification | n (unexpected / expected) | Gap (pp) | 95% BCa interval (pp) | Welch p | Permutation p |
+|---|---:|---:|---:|---:|---:|
+| All verified meetings | 38 (12 / 26) | −0.384 | [−0.831, −0.078] | 0.051 | 0.127 |
+| Exclude April 8, 2026 | 37 (12 / 25) | −0.264 | [−0.555, +0.017] | 0.089 | 0.140 |
+| Exclude seven initial flagged dates | 31 (12 / 19) | −0.081 | [−0.350, +0.182] | 0.567 | 0.585 |
+| Expanded nine-date exclusion | 29 (11 / 18) | −0.137 | [−0.405, +0.139] | 0.346 | 0.385 |
+
+We apply the existing statistical procedure to the frozen Nifty 50 return panel: 10,000 BCa bootstrap and absolute-gap permutation draws, seed 20261207, and Welch's unequal-variance test. The gap magnitude falls by about 79% in the seven-date diagnostic and 64% in the expanded diagnostic; both intervals cross zero. The exclusions are exploratory and post hoc. Only 15 of 63 MPC dates have preliminary source notes, including two outside the primary sample and four context-only dates; 48 are explicitly unscreened. We do not interpret these results as causal estimates or a systematic control for news. The baseline remains unchanged. A common, outcome-blind review of all decision dates, with documented event timing, is needed to improve this diagnostic.
+
+[News source ledger](../data/news_overlap_audit.csv) · [Audit methods](../NEWS_OVERLAP_AUDIT.md) · [Aggregate results](../results/tables/nifty50_news_overlap_sensitivity.csv)
+
 ### 4.2 Other Results for the Verified Sample
 
 In the main sample, the signed Nifty 50 slope was −0.15 pp per +25 bps (HC3 Student t p = 0.358). The Nifty Bank absolute-return gap was −0.30 pp (BCa interval [−1.01, +0.12] pp).
@@ -187,7 +202,7 @@ The signed Day −1 slope in the 38-meeting sample is −0.57 pp per +25 bps (HC
 
 ## 6. Conclusion
 
-We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. The all-38 main analysis gives a gap of −0.384 pp (95% BCa [−0.831, −0.078]). The separate 37-meeting April 8 sensitivity gives −0.264 pp (95% BCa [−0.555, +0.017]). Welch p-values were 0.051 and 0.089, and permutation p-values were 0.127 and 0.140. The ceasefire was concurrent news that may have affected equities independently of the RBI decision. Close-to-close returns cannot isolate its contribution or the effect of monetary policy. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
+We find no statistically significant evidence that unexpected repo decisions are associated with larger Nifty 50 announcement-day moves in the source-qualified sample. The all-38 main analysis gives a gap of −0.384 pp (95% BCa [−0.831, −0.078]). The separate 37-meeting April 8 sensitivity gives −0.264 pp (95% BCa [−0.555, +0.017]). Welch p-values were 0.051 and 0.089, and permutation p-values were 0.127 and 0.140. The ceasefire was concurrent news that may have affected equities independently of the RBI decision. Close-to-close returns cannot isolate its contribution or the effect of monetary policy. The additional news-overlap diagnostics yield gaps of −0.081 pp (seven dates omitted) and −0.137 pp (nine omitted); both intervals include zero. The review is incomplete and post hoc, so the attenuation does not identify the causal contribution of news. The signed results are imprecise and estimates also vary before and after the announcement day. The retrospective OIS results are sensitive to off-cycle events and cannot identify what traders learned at the time of the decision. Full independent data replication and redistribution clearance remain open.
 
 **AI Assistance.** AI tools assisted with source retrieval and checking, writing, statistical coding, analysis and production. The audit describes the checks actually performed. The article has not undergone external peer review, and the author remains responsible for submission.
 
